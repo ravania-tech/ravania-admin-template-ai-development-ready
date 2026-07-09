@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@import "react-day-picker/style.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #eef2f7;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-subtle: #e2e8f0;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #123a6f;
+  --primary-hover: #0c2b55;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e7eef7;
+  --secondary: #0f172a;
+  --secondary-foreground: #ffffff;
+  --muted: #64748b;
+  --muted-foreground: #475569;
+  --accent: #8a560f;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fff7e6;
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #2563eb;
+  --info-foreground: #ffffff;
+  --ring: #123a6f;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06), 0 10px 24px rgb(15 23 42 / 0.05);
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 240ms;
+  --z-dropdown: 50;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --chart-1: #123a6f;
+  --chart-2: #8a560f;
+  --chart-3: #0f766e;
+  --chart-4: #7c3aed;
+  --chart-5: #e2231a;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e5edf7;
+  --surface: #111827;
+  --surface-muted: #182235;
+  --surface-subtle: #253246;
+  --border: #243244;
+  --border-strong: #3b4a62;
+  --primary: #8ab4e8;
+  --primary-hover: #a8c8f2;
+  --primary-foreground: #071224;
+  --primary-soft: #19375f;
+  --secondary: #cbd5e1;
+  --secondary-foreground: #071224;
+  --muted: #94a3b8;
+  --muted-foreground: #cbd5e1;
+  --accent: #f5b84b;
+  --accent-foreground: #2f1b05;
+  --accent-soft: #3a2a12;
+  --danger: #f87171;
+  --danger-foreground: #450a0a;
+  --success: #4ade80;
+  --success-foreground: #052e16;
+  --warning: #fbbf24;
+  --warning-foreground: #451a03;
+  --info: #38bdf8;
+  --info-foreground: #082f49;
+  --ring: #8ab4e8;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.2), 0 14px 36px rgb(0 0 0 / 0.26);
+  --chart-1: #8ab4e8;
+  --chart-2: #f5b84b;
+  --chart-3: #34d399;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --shadow-soft: var(--shadow-soft);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+
+.rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--primary-soft);
+  --rdp-day_button-border-radius: 0.375rem;
+  --rdp-selected-border: 1px solid var(--primary);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: var(--muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.ProseMirror ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.ProseMirror ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.ProseMirror blockquote {
+  border-left: 3px solid var(--border-strong);
+  color: var(--muted-foreground);
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+}

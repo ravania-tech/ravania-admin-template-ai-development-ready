@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Next.js
+.next/
+out/
+
+# Go
+bin/
+coverage.out
+*.test
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+.playwright-cli/
+playwright-report/
+test-results/
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local infra
+tmp/
+.cache/
+infra/docker/data/
