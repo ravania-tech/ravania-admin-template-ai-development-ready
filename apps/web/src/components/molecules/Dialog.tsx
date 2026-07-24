@@ -14,7 +14,9 @@ export const DialogClose = DialogPrimitive.Close;
 type DialogSize = "sm" | "md" | "lg" | "xl" | "fullscreen";
 type DialogPosition = "center" | "top" | "bottom";
 
-type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+type DialogContentProps = ComponentPropsWithoutRef<
+  typeof DialogPrimitive.Content
+> & {
   position?: DialogPosition;
   scrollable?: boolean;
   size?: DialogSize;
@@ -25,7 +27,8 @@ const dialogSizeClasses: Record<DialogSize, string> = {
   md: "max-w-lg",
   lg: "max-w-2xl",
   xl: "max-w-4xl",
-  fullscreen: "h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] md:h-[calc(100dvh-3rem)] md:max-w-[calc(100%-3rem)]",
+  fullscreen:
+    "h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] md:h-[calc(100dvh-3rem)] md:max-w-[calc(100%-3rem)]",
 };
 
 const dialogPositionClasses: Record<DialogPosition, string> = {
@@ -61,7 +64,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close asChild>
           <IconButton
-            className="absolute right-3 top-3 h-9 w-9"
+            className="absolute top-3 right-3 h-9 w-9"
             icon={<X aria-hidden className="h-4 w-4" />}
             label="Close dialog"
             size="icon"
@@ -72,14 +75,23 @@ export function DialogContent({
   );
 }
 
-export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function DialogHeader({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("space-y-1.5 pr-10", className)} {...props} />;
 }
 
-export function DialogFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function DialogFooter({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn(
+        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     />
   );

@@ -40,13 +40,23 @@ Do not commit `.env` files.
 Web:
 
 ```bash
-npm run dev --workspace apps/web
+npm run dev --workspace=@admin-system/web
 ```
 
 Open `http://localhost:3000/design-system` for the admin UI kit. The catalog
 includes base UI, forms, modals, data display, overlays, page sections,
 application patterns, tables, charts, navigation, feedback, templates, and usage
-rules.
+rules. It is available by default in development. In production it requires
+`DESIGN_SYSTEM_ENABLED=true` and an authenticated user with `ui_kit.read`.
+
+Browser authentication is handled by the Next.js BFF. Access and refresh tokens
+stay in `HttpOnly` cookies and browser API calls use `/api/app/*`; do not expose
+the internal API URL through a `NEXT_PUBLIC_*` variable.
+
+For a backend-free preview, set both `DEMO_MODE=true` and
+`NEXT_PUBLIC_DEMO_MODE=true` in the web environment. Demo mode is rejected when
+`NODE_ENV=production`. Demo fixtures live in browser storage and can be reset
+from the user menu.
 
 API:
 
@@ -56,7 +66,9 @@ export $(grep -v '^#' .env | xargs)
 go run ./cmd/api
 ```
 
-The API exposes `GET /health` and versioned routes under `/api/v1`.
+The API exposes `GET /health/live`, `GET /health/ready`, and versioned routes
+under `/api/v1`. When `API_DOCS_ENABLED=true`, OpenAPI is available at
+`/openapi.yaml` with an interactive reference at `/docs`.
 
 ## Database
 
@@ -82,6 +94,8 @@ The bootstrap command prompts for a password and only works while the `users` ta
 ```bash
 npm run lint --workspace apps/web
 npm run typecheck --workspace apps/web
+npm run test:unit --workspace apps/web
+npm run format:check
 cd apps/api && go test ./...
 ```
 

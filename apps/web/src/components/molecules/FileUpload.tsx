@@ -38,8 +38,12 @@ export function FileUpload({
         htmlFor={id}
       >
         <UploadCloud aria-hidden className="h-8 w-8 text-primary" />
-        <span className="mt-3 text-sm font-semibold text-foreground">{label}</span>
-        <span className="mt-1 text-sm text-muted-foreground">{description}</span>
+        <span className="mt-3 text-sm font-semibold text-foreground">
+          {label}
+        </span>
+        <span className="mt-1 text-sm text-muted-foreground">
+          {description}
+        </span>
       </label>
       <input
         accept={accept}
@@ -69,7 +73,12 @@ export function FileUpload({
         </div>
       ) : null}
       {files.length ? (
-        <Button onClick={() => update([])} size="sm" type="button" variant="ghost">
+        <Button
+          onClick={() => update([])}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
           Clear files
         </Button>
       ) : null}

@@ -4,7 +4,11 @@ import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/atoms/Button";
 import { Skeleton } from "@/components/atoms/Skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/molecules/Alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/molecules/Alert";
 import { Banner } from "@/components/molecules/Banner";
 import {
   ConfirmDialog,
@@ -21,7 +25,10 @@ import { EmptyState } from "@/components/molecules/EmptyState";
 import { ErrorState } from "@/components/molecules/ErrorState";
 import { LoadingState } from "@/components/molecules/LoadingState";
 import { useToast } from "@/components/molecules/Toast";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 export function FeedbackCatalog() {
   const { toast } = useToast();
@@ -36,11 +43,15 @@ export function FeedbackCatalog() {
           <div className="space-y-3">
             <Alert tone="success">
               <AlertTitle>Saved</AlertTitle>
-              <AlertDescription>Changes were saved successfully.</AlertDescription>
+              <AlertDescription>
+                Changes were saved successfully.
+              </AlertDescription>
             </Alert>
             <Alert tone="warning">
               <AlertTitle>Review needed</AlertTitle>
-              <AlertDescription>Some settings require admin approval.</AlertDescription>
+              <AlertDescription>
+                Some settings require admin approval.
+              </AlertDescription>
             </Alert>
             <Banner
               description="Use banners for important cross-page messages."

@@ -16,7 +16,7 @@ export function ErrorPageTemplate({
   return (
     <main className="grid min-h-screen place-items-center bg-background px-4">
       <section className="max-w-md text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
           Error
         </p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">{title}</h1>

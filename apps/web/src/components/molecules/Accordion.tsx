@@ -40,10 +40,12 @@ export function AccordionContent({
 }: ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
-      className="overflow-hidden text-sm data-[state=closed]:animate-out data-[state=open]:animate-in"
+      className="data-[state=closed]:animate-out data-[state=open]:animate-in overflow-hidden text-sm"
       {...props}
     >
-      <div className={cn("pb-4 pt-0 leading-6 text-muted-foreground", className)}>
+      <div
+        className={cn("pt-0 pb-4 leading-6 text-muted-foreground", className)}
+      >
         {children}
       </div>
     </AccordionPrimitive.Content>

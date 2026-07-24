@@ -72,7 +72,11 @@ export function TopItemsList({
   items,
 }: {
   title?: string;
-  items: Array<{ label: string; value: string; tone?: "neutral" | "success" | "warning" | "danger" | "info" }>;
+  items: Array<{
+    label: string;
+    value: string;
+    tone?: "neutral" | "success" | "warning" | "danger" | "info";
+  }>;
 }) {
   return (
     <Card>
@@ -81,8 +85,13 @@ export function TopItemsList({
       </CardHeader>
       <CardContent className="space-y-3">
         {items.map((item) => (
-          <div className="flex items-center justify-between gap-3" key={item.label}>
-            <span className="truncate text-sm font-medium text-foreground">{item.label}</span>
+          <div
+            className="flex items-center justify-between gap-3"
+            key={item.label}
+          >
+            <span className="truncate text-sm font-medium text-foreground">
+              {item.label}
+            </span>
             <Badge tone={item.tone ?? "neutral"}>{item.value}</Badge>
           </div>
         ))}

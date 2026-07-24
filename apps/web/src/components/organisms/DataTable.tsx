@@ -9,8 +9,14 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Button, IconButton } from "@/components/atoms/Button";
 import { Card } from "@/components/atoms/Card";
@@ -24,6 +30,7 @@ type DataTableProps<TData> = {
   emptyDescription?: string;
   pageSize?: number;
   className?: string;
+  mobileCard?: (item: TData) => ReactNode;
 };
 
 export function DataTable<TData>({
@@ -33,6 +40,7 @@ export function DataTable<TData>({
   emptyDescription = "Records will appear here when they are available.",
   pageSize = 8,
   className,
+  mobileCard,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   // TanStack Table intentionally exposes table methods from this hook.
@@ -52,7 +60,20 @@ export function DataTable<TData>({
 
   return (
     <Card className={cn("overflow-hidden", className)}>
-      <div className="overflow-x-auto">
+      {mobileCard ? (
+        <div className="grid gap-3 p-3 md:hidden">
+          {table.getRowModel().rows.length ? (
+            table.getRowModel().rows.map((row) => (
+              <div className="rounded-md border border-border p-4" key={row.id}>
+                {mobileCard(row.original)}
+              </div>
+            ))
+          ) : (
+            <EmptyState description={emptyDescription} title={emptyTitle} />
+          )}
+        </div>
+      ) : null}
+      <div className={cn("overflow-x-auto", mobileCard && "hidden md:block")}>
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead className="bg-surface-muted text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -69,7 +90,7 @@ export function DataTable<TData>({
 
                   return (
                     <th
-                      className="border-b border-border px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide"
+                      className="border-b border-border px-4 py-3 text-left text-xs font-semibold tracking-wide uppercase"
                       key={header.id}
                     >
                       {header.isPlaceholder ? null : sortable ? (
@@ -99,10 +120,16 @@ export function DataTable<TData>({
           <tbody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <tr className="border-b border-border last:border-0" key={row.id}>
+                <tr
+                  className="border-b border-border last:border-0"
+                  key={row.id}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <td className="px-4 py-3 align-middle" key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -128,18 +155,19 @@ export function DataTable<TData>({
         <div className="flex items-center gap-2">
           <IconButton
             disabled={!table.getCanPreviousPage()}
-            icon={<span aria-hidden>Prev</span>}
+            icon={<ChevronLeft aria-hidden className="h-4 w-4" />}
             label="Previous page"
             onClick={() => table.previousPage()}
             size="sm"
             variant="secondary"
           />
           <Button size="sm" variant="ghost">
-            {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
+            {table.getState().pagination.pageIndex + 1} /{" "}
+            {table.getPageCount() || 1}
           </Button>
           <IconButton
             disabled={!table.getCanNextPage()}
-            icon={<span aria-hidden>Next</span>}
+            icon={<ChevronRight aria-hidden className="h-4 w-4" />}
             label="Next page"
             onClick={() => table.nextPage()}
             size="sm"

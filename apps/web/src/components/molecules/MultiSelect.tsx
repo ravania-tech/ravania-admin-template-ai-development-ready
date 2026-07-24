@@ -11,7 +11,11 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/molecules/Command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/molecules/Popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/molecules/Popover";
 import type { ComboboxOption } from "@/components/molecules/Combobox";
 import { cn } from "@/lib/utils";
 
@@ -36,12 +40,17 @@ export function MultiSelect({
     );
   }
 
-  const selectedOptions = options.filter((option) => value.includes(option.value));
+  const selectedOptions = options.filter((option) =>
+    value.includes(option.value),
+  );
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button className="min-h-10 w-full justify-between font-normal" variant="outline">
+        <Button
+          className="min-h-10 w-full justify-between font-normal"
+          variant="outline"
+        >
           <span className="flex min-w-0 flex-wrap gap-1">
             {selectedOptions.length ? (
               selectedOptions.slice(0, 3).map((option) => (

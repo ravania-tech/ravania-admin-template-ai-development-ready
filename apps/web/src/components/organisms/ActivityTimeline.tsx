@@ -26,7 +26,9 @@ export function ActivityTimeline({ items, className }: ActivityTimelineProps) {
           </div>
           <div className="min-w-0 pb-4">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="text-sm font-medium text-foreground">{item.title}</p>
+              <p className="text-sm font-medium text-foreground">
+                {item.title}
+              </p>
               <span className="text-xs text-muted-foreground">{item.time}</span>
             </div>
             {item.description ? (

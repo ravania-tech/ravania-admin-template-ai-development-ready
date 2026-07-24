@@ -3,7 +3,15 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Bold, Italic, List, ListOrdered, Quote, Redo, Undo } from "lucide-react";
+import {
+  Bold,
+  Italic,
+  List,
+  ListOrdered,
+  Quote,
+  Redo,
+  Undo,
+} from "lucide-react";
 
 import { IconButton } from "@/components/atoms/Button";
 import { Separator } from "@/components/atoms/Separator";
@@ -37,7 +45,8 @@ export function RichTextEditor({
           "min-h-40 px-3 py-3 text-sm leading-6 outline-none prose prose-sm max-w-none dark:prose-invert",
       },
     },
-    onUpdate: ({ editor: currentEditor }) => onChange?.(currentEditor.getHTML()),
+    onUpdate: ({ editor: currentEditor }) =>
+      onChange?.(currentEditor.getHTML()),
   });
 
   const actions = [
@@ -74,13 +83,20 @@ export function RichTextEditor({
   ];
 
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-border bg-surface", className)}>
+    <div
+      className={cn(
+        "overflow-hidden rounded-lg border border-border bg-surface",
+        className,
+      )}
+    >
       <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
         {actions.map((action) => {
           const Icon = action.icon;
           return (
             <IconButton
-              className={action.active ? "bg-primary text-primary-foreground" : undefined}
+              className={
+                action.active ? "bg-primary text-primary-foreground" : undefined
+              }
               icon={<Icon aria-hidden className="h-4 w-4" />}
               key={action.label}
               label={action.label}

@@ -12,6 +12,7 @@
 - Shared hooks: `src/hooks`
 - Shared types: `src/types`
 - Navigation/config: `src/config`
+- Same-origin BFF routes: `src/app/api`
 
 ## Component Rules
 
@@ -42,6 +43,7 @@
 ## Pages
 
 Admin pages live under `src/app/(admin)`. Add Sidebar navigation entries in `src/config/navigation.ts`.
+Navigation entries that expose protected resources must declare their permission.
 
 Use `/design-system` during development to inspect component variants, states, and composition examples. Category routes:
 
@@ -58,6 +60,20 @@ Use `/design-system` during development to inspect component variants, states, a
 - `/design-system/feedback`
 - `/design-system/templates`
 - `/design-system/usage`
+
+Production access to the catalogue is disabled unless
+`DESIGN_SYSTEM_ENABLED=true`; normal authentication and `ui_kit.read` still
+apply.
+
+## Data And Authentication
+
+- Browser components call `src/services/api-client.ts`, which targets `/api/app`.
+- Do not store access or refresh tokens in browser storage.
+- Keep server-only API URLs in `API_INTERNAL_BASE_URL`.
+- Use `ResourceState` for loading/error feedback and a mobile-card renderer for
+  dense tables where horizontal scrolling would obscure primary actions.
+- Demo mutations must stay inside the versioned demo fixture store and expose a
+  reset action.
 
 ## Forms And Tables
 

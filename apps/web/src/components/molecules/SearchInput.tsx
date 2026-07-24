@@ -24,12 +24,17 @@ export function SearchInput({
     <div className={cn("relative", className)}>
       <Search
         aria-hidden
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
       />
-      <Input className="pl-9 pr-9" placeholder={placeholder} value={value} {...props} />
+      <Input
+        className="pr-9 pl-9"
+        placeholder={placeholder}
+        value={value}
+        {...props}
+      />
       {hasValue && onClear ? (
         <IconButton
-          className="absolute right-1 top-1/2 -translate-y-1/2"
+          className="absolute top-1/2 right-1 -translate-y-1/2"
           icon={<X aria-hidden className="h-4 w-4" />}
           label="Clear search"
           onClick={onClear}

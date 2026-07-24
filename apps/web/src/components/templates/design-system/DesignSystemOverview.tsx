@@ -25,56 +25,64 @@ const categories = [
     href: "/design-system/base-ui",
     icon: Blocks,
     count: "35+",
-    description: "Primitive components, overlays, tabs, carousel, menus, and display helpers.",
+    description:
+      "Primitive components, overlays, tabs, carousel, menus, and display helpers.",
   },
   {
     title: "Forms",
     href: "/design-system/forms",
     icon: FormInput,
     count: "20+",
-    description: "Inputs, validation-ready controls, uploaders, OTP, tags, and rich text.",
+    description:
+      "Inputs, validation-ready controls, uploaders, OTP, tags, and rich text.",
   },
   {
     title: "Modals",
     href: "/design-system/modals",
     icon: Layers2,
     count: "10+",
-    description: "Dialog, confirmation, form, size, scroll, position, fullscreen, and alert patterns.",
+    description:
+      "Dialog, confirmation, form, size, scroll, position, fullscreen, and alert patterns.",
   },
   {
     title: "Data Display",
     href: "/design-system/data-display",
     icon: Database,
     count: "8",
-    description: "Metrics, status lists, description grids, timelines, boards, and calendar previews.",
+    description:
+      "Metrics, status lists, description grids, timelines, boards, and calendar previews.",
   },
   {
     title: "Overlays",
     href: "/design-system/overlays",
     icon: GalleryVerticalEnd,
     count: "8",
-    description: "Sheets, command menus, dropdowns, popovers, hover cards, tooltips, and context menus.",
+    description:
+      "Sheets, command menus, dropdowns, popovers, hover cards, tooltips, and context menus.",
   },
   {
     title: "Page Sections",
     href: "/design-system/page-sections",
     icon: LayoutTemplate,
     count: "8",
-    description: "KPI strips, filter bars, action bars, summary panels, settings blocks, and banners.",
+    description:
+      "KPI strips, filter bars, action bars, summary panels, settings blocks, and banners.",
   },
   {
     title: "Application Patterns",
     href: "/design-system/application-patterns",
     icon: AppWindow,
     count: "6",
-    description: "List, form, detail, split workspace, wizard, and state patterns for admin pages.",
+    description:
+      "List, form, detail, split workspace, wizard, and state patterns for admin pages.",
   },
   {
     title: "Tables",
     href: "/design-system/tables",
     icon: Table2,
     count: "6",
-    description: "Simple and advanced data table patterns for operational screens.",
+    description:
+      "Simple and advanced data table patterns for operational screens.",
   },
   {
     title: "Charts",
@@ -88,21 +96,24 @@ const categories = [
     href: "/design-system/navigation",
     icon: Navigation,
     count: "9",
-    description: "Sidebar, topbar, breadcrumbs, tabs, nav menu, command menu, and pagination.",
+    description:
+      "Sidebar, topbar, breadcrumbs, tabs, nav menu, command menu, and pagination.",
   },
   {
     title: "Feedback",
     href: "/design-system/feedback",
     icon: TriangleAlert,
     count: "12",
-    description: "Alerts, toasts, loading, empty, error, banners, and confirmations.",
+    description:
+      "Alerts, toasts, loading, empty, error, banners, and confirmations.",
   },
   {
     title: "Templates",
     href: "/design-system/templates",
     icon: LayoutDashboard,
     count: "10",
-    description: "Page-level templates for list, form, detail, wizard, split panel, auth, and error.",
+    description:
+      "Page-level templates for list, form, detail, wizard, split panel, auth, and error.",
   },
   {
     title: "Usage Rules",
@@ -153,7 +164,9 @@ export function DesignSystemOverview() {
             <div className={`h-16 border-b border-border ${token.className}`} />
             <div className="p-4">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-foreground">{token.name}</h2>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {token.name}
+                </h2>
                 <code className="font-mono text-xs font-semibold text-muted-foreground">
                   {token.value}
                 </code>

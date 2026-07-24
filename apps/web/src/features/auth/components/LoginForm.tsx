@@ -58,9 +58,7 @@ export function LoginForm() {
           value={password}
         />
       </FormField>
-      {error ? (
-        <Alert tone="danger">{error}</Alert>
-      ) : null}
+      {error ? <Alert tone="danger">{error}</Alert> : null}
       <Button className="w-full" loading={submitting} type="submit">
         <LogIn aria-hidden className="h-4 w-4" />
         Sign in

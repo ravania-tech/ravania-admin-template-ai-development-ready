@@ -71,7 +71,10 @@ export function LineChartCard(props: ChartWidgetProps) {
         {({ width, height }) => (
           <LineChart data={props.data} height={height} width={width}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="label" tick={{ fill: "var(--muted)", fontSize: 12 }} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "var(--muted)", fontSize: 12 }}
+            />
             <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} width={32} />
             <Tooltip contentStyle={tooltipStyle} />
             <Line
@@ -94,7 +97,10 @@ export function AreaChartCard(props: ChartWidgetProps) {
         {({ width, height }) => (
           <AreaChart data={props.data} height={height} width={width}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="label" tick={{ fill: "var(--muted)", fontSize: 12 }} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "var(--muted)", fontSize: 12 }}
+            />
             <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} width={32} />
             <Tooltip contentStyle={tooltipStyle} />
             <Area
@@ -119,7 +125,10 @@ export function BarChartCard(props: ChartWidgetProps) {
         {({ width, height }) => (
           <BarChart data={props.data} height={height} width={width}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="label" tick={{ fill: "var(--muted)", fontSize: 12 }} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "var(--muted)", fontSize: 12 }}
+            />
             <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} width={32} />
             <Tooltip contentStyle={tooltipStyle} />
             <Bar dataKey="value" fill="var(--chart-2)" radius={[6, 6, 0, 0]} />
@@ -131,7 +140,12 @@ export function BarChartCard(props: ChartWidgetProps) {
 }
 
 export function DonutChartCard(props: ChartWidgetProps) {
-  const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
+  const colors = [
+    "var(--chart-1)",
+    "var(--chart-2)",
+    "var(--chart-3)",
+    "var(--chart-4)",
+  ];
   return (
     <ChartFrame {...props}>
       <ChartViewport>

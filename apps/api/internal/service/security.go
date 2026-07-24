@@ -63,6 +63,9 @@ type AccessClaims struct {
 }
 
 func (c AccessClaims) HasPermission(permission string) bool {
+	if containsRole(c.Roles, "super_admin") {
+		return true
+	}
 	for _, candidate := range c.Permissions {
 		if candidate == permission {
 			return true
@@ -90,11 +93,15 @@ func NewTokenService(config TokenConfig) *TokenService {
 
 func (s *TokenService) IssueAccessToken(subject TokenSubject) (string, error) {
 	now := time.Now().UTC()
+	permissions := subject.Permissions
+	if containsRole(subject.Roles, "super_admin") {
+		permissions = nil
+	}
 	claims := AccessClaims{
 		UserID:      subject.UserID,
 		Email:       subject.Email,
 		Roles:       subject.Roles,
-		Permissions: subject.Permissions,
+		Permissions: permissions,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   subject.UserID,
 			Issuer:    s.issuer,
@@ -104,6 +111,19 @@ func (s *TokenService) IssueAccessToken(subject TokenSubject) (string, error) {
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString(s.secret)
+}
+
+func (s *TokenService) AccessExpiresAt(now time.Time) time.Time {
+	return now.UTC().Add(s.accessTTL)
+}
+
+func containsRole(roles []string, wanted string) bool {
+	for _, role := range roles {
+		if role == wanted {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *TokenService) VerifyAccessToken(raw string) (*AccessClaims, error) {
@@ -141,4 +161,18 @@ func (f *RefreshTokenFactory) New() (raw string, hash string, err error) {
 func (f *RefreshTokenFactory) Hash(raw string) string {
 	sum := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(sum[:])
+}
+
+func NewTemporaryPassword() (string, error) {
+	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$"
+	const length = 18
+
+	bytes := make([]byte, length)
+	if _, err := rand.Read(bytes); err != nil {
+		return "", err
+	}
+	for index := range bytes {
+		bytes[index] = alphabet[int(bytes[index])%len(alphabet)]
+	}
+	return string(bytes), nil
 }

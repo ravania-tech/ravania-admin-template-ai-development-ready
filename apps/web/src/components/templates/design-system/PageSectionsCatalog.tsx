@@ -13,7 +13,12 @@ import {
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/Card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/atoms/Card";
 import { Input } from "@/components/atoms/Input";
 import { Separator } from "@/components/atoms/Separator";
 import { Switch } from "@/components/atoms/Switch";
@@ -150,8 +155,12 @@ export function PageSectionsCatalog() {
           <BulkActionBar
             actions={
               <>
-                <Button size="sm" variant="secondary">Archive</Button>
-                <Button size="sm" variant="danger">Delete</Button>
+                <Button size="sm" variant="secondary">
+                  Archive
+                </Button>
+                <Button size="sm" variant="danger">
+                  Delete
+                </Button>
               </>
             }
             onClear={() => undefined}
@@ -189,8 +198,11 @@ export function PageSectionsCatalog() {
                   ["Priority", "Medium"],
                   ["Updated", "Today at 11:20"],
                 ].map(([label, value]) => (
-                  <div className="rounded-md border border-border p-3" key={label}>
-                    <p className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div
+                    className="rounded-md border border-border p-3"
+                    key={label}
+                  >
+                    <p className="text-xs font-semibold text-muted-foreground uppercase">
                       {label}
                     </p>
                     <p className="mt-1 font-medium text-foreground">{value}</p>
@@ -207,10 +219,12 @@ export function PageSectionsCatalog() {
         >
           <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
             <Card className="p-4">
-              <p className="text-sm font-semibold text-foreground">Main content</p>
+              <p className="text-sm font-semibold text-foreground">
+                Main content
+              </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                The primary task area stays wider while supporting context remains
-                visible in a narrow panel.
+                The primary task area stays wider while supporting context
+                remains visible in a narrow panel.
               </p>
             </Card>
             <Card className="p-4">

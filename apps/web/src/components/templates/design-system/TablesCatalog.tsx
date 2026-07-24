@@ -9,7 +9,10 @@ import { DropdownMenuItem } from "@/components/molecules/DropdownMenu";
 import { DataTable } from "@/components/organisms/DataTable";
 import { AdvancedDataTable } from "@/components/organisms/AdvancedDataTable";
 import { KeyValueTable } from "@/components/templates/design-system/TableUtilities";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 type Row = {
   name: string;
@@ -19,10 +22,30 @@ type Row = {
 };
 
 const rows: Row[] = [
-  { name: "Admin User", email: "admin@example.com", role: "Owner", status: "Active" },
-  { name: "Ops Lead", email: "ops@example.com", role: "Admin", status: "Active" },
-  { name: "Read Only", email: "viewer@example.com", role: "Viewer", status: "Pending" },
-  { name: "Support", email: "support@example.com", role: "Agent", status: "Disabled" },
+  {
+    name: "Admin User",
+    email: "admin@example.com",
+    role: "Owner",
+    status: "Active",
+  },
+  {
+    name: "Ops Lead",
+    email: "ops@example.com",
+    role: "Admin",
+    status: "Active",
+  },
+  {
+    name: "Read Only",
+    email: "viewer@example.com",
+    role: "Viewer",
+    status: "Pending",
+  },
+  {
+    name: "Support",
+    email: "support@example.com",
+    role: "Agent",
+    status: "Disabled",
+  },
 ];
 
 const columns: ColumnDef<Row>[] = [
@@ -92,7 +115,10 @@ export function TablesCatalog() {
             <KeyValueTable
               rows={[
                 { label: "Request ID", value: "req_01JZ..." },
-                { label: "Status", value: <Badge tone="success">Processed</Badge> },
+                {
+                  label: "Status",
+                  value: <Badge tone="success">Processed</Badge>,
+                },
                 { label: "Selection", value: <Checkbox defaultChecked /> },
               ]}
             />

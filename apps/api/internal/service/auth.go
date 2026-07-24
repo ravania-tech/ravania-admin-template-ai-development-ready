@@ -23,6 +23,8 @@ type AuthRepository interface {
 	StoreRefreshToken(ctx context.Context, token domain.RefreshToken) error
 	FindRefreshToken(ctx context.Context, hash string) (domain.RefreshToken, error)
 	RevokeRefreshToken(ctx context.Context, hash string) error
+	RotateRefreshToken(ctx context.Context, currentHash string, token domain.RefreshToken) error
+	UpdatePasswordAndRevokeSessions(ctx context.Context, userID string, passwordHash string) error
 }
 
 type AuthService struct {
@@ -47,10 +49,12 @@ type RefreshInput struct {
 }
 
 type AuthResult struct {
-	AccessToken  string      `json:"access_token"`
-	RefreshToken string      `json:"refresh_token"`
-	TokenType    string      `json:"token_type"`
-	User         domain.User `json:"user"`
+	AccessToken      string      `json:"access_token"`
+	RefreshToken     string      `json:"refresh_token"`
+	AccessExpiresAt  time.Time   `json:"access_expires_at"`
+	RefreshExpiresAt time.Time   `json:"refresh_expires_at"`
+	TokenType        string      `json:"token_type"`
+	User             domain.User `json:"user"`
 }
 
 func NewAuthService(repo AuthRepository, hasher *PasswordHasher, tokens *TokenService, refreshFactory *RefreshTokenFactory) *AuthService {
@@ -77,7 +81,7 @@ func (s *AuthService) Login(ctx context.Context, input LoginInput) (AuthResult, 
 	if err := s.hasher.Compare(user.PasswordHash, input.Password); err != nil {
 		return AuthResult{}, ErrInvalidCredentials
 	}
-	return s.issueSession(ctx, user, input.IPAddress, input.UserAgent, true)
+	return s.issueSession(ctx, user, input.IPAddress, input.UserAgent, true, "")
 }
 
 func (s *AuthService) Refresh(ctx context.Context, input RefreshInput) (AuthResult, error) {
@@ -96,10 +100,11 @@ func (s *AuthService) Refresh(ctx context.Context, input RefreshInput) (AuthResu
 	if user.Status != "active" {
 		return AuthResult{}, ErrInactiveUser
 	}
-	if err := s.repo.RevokeRefreshToken(ctx, hash); err != nil {
-		return AuthResult{}, err
+	result, err := s.issueSession(ctx, user, input.IPAddress, input.UserAgent, false, hash)
+	if repository.IsNotFound(err) {
+		return AuthResult{}, ErrInvalidRefresh
 	}
-	return s.issueSession(ctx, user, input.IPAddress, input.UserAgent, false)
+	return result, err
 }
 
 func (s *AuthService) Logout(ctx context.Context, refreshToken string) error {
@@ -123,7 +128,29 @@ func (s *AuthService) Me(ctx context.Context, userID string) (domain.User, error
 	return user, nil
 }
 
-func (s *AuthService) issueSession(ctx context.Context, user domain.User, ipAddress string, userAgent string, updateLogin bool) (AuthResult, error) {
+func (s *AuthService) ChangePassword(ctx context.Context, userID, currentPassword, newPassword string) error {
+	user, err := s.repo.FindUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := s.hasher.Compare(user.PasswordHash, currentPassword); err != nil {
+		return ErrInvalidCredentials
+	}
+	hash, err := s.hasher.Hash(newPassword)
+	if err != nil {
+		return err
+	}
+	return s.repo.UpdatePasswordAndRevokeSessions(ctx, userID, hash)
+}
+
+func (s *AuthService) issueSession(
+	ctx context.Context,
+	user domain.User,
+	ipAddress string,
+	userAgent string,
+	updateLogin bool,
+	rotatedHash string,
+) (AuthResult, error) {
 	roles, permissions, err := s.repo.GetUserRolesPermissions(ctx, user.ID)
 	if err != nil {
 		return AuthResult{}, err
@@ -141,13 +168,21 @@ func (s *AuthService) issueSession(ctx context.Context, user domain.User, ipAddr
 	if err != nil {
 		return AuthResult{}, err
 	}
-	if err := s.repo.StoreRefreshToken(ctx, domain.RefreshToken{
+	now := time.Now().UTC()
+	refreshExpiresAt := now.Add(s.refreshTTL)
+	refreshToken := domain.RefreshToken{
 		UserID:    user.ID,
 		TokenHash: refreshHash,
-		ExpiresAt: time.Now().UTC().Add(s.refreshTTL),
+		ExpiresAt: refreshExpiresAt,
 		IPAddress: ipAddress,
 		UserAgent: userAgent,
-	}); err != nil {
+	}
+	if rotatedHash != "" {
+		err = s.repo.RotateRefreshToken(ctx, rotatedHash, refreshToken)
+	} else {
+		err = s.repo.StoreRefreshToken(ctx, refreshToken)
+	}
+	if err != nil {
 		return AuthResult{}, err
 	}
 	if updateLogin {
@@ -157,9 +192,11 @@ func (s *AuthService) issueSession(ctx context.Context, user domain.User, ipAddr
 	user.Roles = roles
 	user.Permissions = permissions
 	return AuthResult{
-		AccessToken:  accessToken,
-		RefreshToken: rawRefresh,
-		TokenType:    "Bearer",
-		User:         user,
+		AccessToken:      accessToken,
+		RefreshToken:     rawRefresh,
+		AccessExpiresAt:  s.tokens.AccessExpiresAt(now),
+		RefreshExpiresAt: refreshExpiresAt,
+		TokenType:        "Bearer",
+		User:             user,
 	}, nil
 }

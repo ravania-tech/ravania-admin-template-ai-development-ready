@@ -24,7 +24,9 @@ export function ProfileSummary({
           <AvatarFallback className="text-lg">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-semibold text-foreground">{name}</h2>
+          <h2 className="truncate text-lg font-semibold text-foreground">
+            {name}
+          </h2>
           <div className="mt-2 flex flex-wrap gap-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Mail aria-hidden className="h-4 w-4" />

@@ -47,8 +47,16 @@ import { Separator } from "@/components/atoms/Separator";
 import { Slider } from "@/components/atoms/Slider";
 import { Toggle } from "@/components/atoms/Toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/atoms/ToggleGroup";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/molecules/Tabs";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/molecules/Tabs";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 export function BaseUiCatalog() {
   return (
@@ -168,9 +176,15 @@ export function BaseUiCatalog() {
         <ComponentExample title="Toggle controls and slider">
           <div className="space-y-4">
             <ButtonGroup>
-              <Button size="sm" variant="ghost">Day</Button>
-              <Button size="sm" variant="ghost">Week</Button>
-              <Button size="sm" variant="ghost">Month</Button>
+              <Button size="sm" variant="ghost">
+                Day
+              </Button>
+              <Button size="sm" variant="ghost">
+                Week
+              </Button>
+              <Button size="sm" variant="ghost">
+                Month
+              </Button>
             </ButtonGroup>
             <ToggleGroup type="multiple">
               <ToggleGroupItem value="bold">
@@ -193,7 +207,9 @@ export function BaseUiCatalog() {
             <ScrollArea className="h-28 rounded-lg border border-border p-3">
               <div className="space-y-2">
                 {Array.from({ length: 8 }, (_, index) => (
-                  <p className="text-sm" key={index}>Scrollable row {index + 1}</p>
+                  <p className="text-sm" key={index}>
+                    Scrollable row {index + 1}
+                  </p>
                 ))}
               </div>
             </ScrollArea>

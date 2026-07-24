@@ -19,14 +19,19 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
         {items.map((item, index) => {
           const current = index === items.length - 1;
           return (
-            <li className="flex items-center gap-2" key={`${item.label}-${index}`}>
+            <li
+              className="flex items-center gap-2"
+              key={`${item.label}-${index}`}
+            >
               {index > 0 ? <span aria-hidden>/</span> : null}
               {item.href && !current ? (
                 <Link className="hover:text-foreground" href={item.href}>
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={current ? "page" : undefined}>{item.label}</span>
+                <span aria-current={current ? "page" : undefined}>
+                  {item.label}
+                </span>
               )}
             </li>
           );

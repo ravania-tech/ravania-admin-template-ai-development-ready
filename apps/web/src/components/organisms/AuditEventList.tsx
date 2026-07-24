@@ -25,7 +25,9 @@ export function AuditEventList({ events }: AuditEventListProps) {
             <p className="truncate text-sm font-medium text-foreground">
               {event.actor} {event.action}
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">{event.resource}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {event.resource}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">{event.time}</span>

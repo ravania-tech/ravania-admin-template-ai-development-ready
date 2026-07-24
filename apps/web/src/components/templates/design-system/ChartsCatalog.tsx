@@ -8,8 +8,15 @@ import {
   RadialChartCard,
   Sparkline,
 } from "@/components/organisms/ChartWidgets";
-import { KpiGrid, SystemHealthCard, TopItemsList } from "@/components/organisms/DashboardWidgets";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  KpiGrid,
+  SystemHealthCard,
+  TopItemsList,
+} from "@/components/organisms/DashboardWidgets";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 const series = [
   { label: "Mon", value: 18 },

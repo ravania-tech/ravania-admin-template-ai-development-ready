@@ -28,7 +28,7 @@ export function MetricCard({
     <Card className={cn("p-5", className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold uppercase text-muted-foreground">
+          <p className="truncate text-xs font-semibold text-muted-foreground uppercase">
             {label}
           </p>
           <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
@@ -44,7 +44,9 @@ export function MetricCard({
       {change || footer ? (
         <div className="mt-5 flex items-center justify-between gap-3">
           {change ? <Badge tone={changeTone}>{change}</Badge> : <span />}
-          {footer ? <div className="text-xs text-muted-foreground">{footer}</div> : null}
+          {footer ? (
+            <div className="text-xs text-muted-foreground">{footer}</div>
+          ) : null}
         </div>
       ) : null}
     </Card>

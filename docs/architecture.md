@@ -23,6 +23,16 @@ The web app uses Next.js App Router with TypeScript and Tailwind CSS. Components
 
 Feature-specific UI belongs under `src/features/<feature>`. Shared API access belongs under `src/services`.
 
+The browser talks to same-origin Next.js route handlers:
+
+- `/api/auth/*` owns login, logout, current-session, and refresh behavior.
+- `/api/app/*` proxies authenticated application calls to the internal Go API.
+- Access and refresh tokens are stored only in `HttpOnly` cookies.
+- Concurrent expired requests share one refresh operation and buffered mutation bodies can be retried safely.
+
+Live and demo modes implement the same frontend resource-service contract. Demo
+fixtures are browser-local, resettable, and cannot be enabled in production.
+
 ## Backend Architecture
 
 The API uses a layered Go structure:
@@ -31,11 +41,16 @@ The API uses a layered Go structure:
 - Services own application rules such as auth and session rotation.
 - Repositories own SQL and PostgreSQL persistence.
 - Middleware handles request ID, logging, recovery, CORS, authentication, and authorization.
+- Liveness does not depend on PostgreSQL; readiness performs a bounded database check.
+- Request bodies, headers, trusted proxy forwarding, and auth traffic are bounded by configuration.
 
 Routes are versioned under `/api/v1`.
 
 ## Auth And RBAC
 
-Auth uses email/password login, bcrypt password hashes, JWT access tokens, and stored refresh token hashes. Authorization uses permission keys in the format `resource.action`.
+Auth uses email/password login, bcrypt password hashes, short-lived JWT access
+tokens, and atomically rotated refresh token hashes. Authorization uses
+permission keys in the format `resource.action`. The `super_admin` role is
+authoritative, so its token omits a potentially unbounded permission list.
 
 Initial migrations seed roles and permissions only. Real admin users are created through `cmd/bootstrap-admin` after migrations.

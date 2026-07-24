@@ -45,10 +45,16 @@ export function WizardPageTemplate({
                   key={step.label}
                 >
                   <div className="flex items-center gap-2">
-                    <Badge tone={complete ? "success" : active ? "primary" : "neutral"}>
+                    <Badge
+                      tone={
+                        complete ? "success" : active ? "primary" : "neutral"
+                      }
+                    >
                       {index + 1}
                     </Badge>
-                    <span className="text-sm font-medium text-foreground">{step.label}</span>
+                    <span className="text-sm font-medium text-foreground">
+                      {step.label}
+                    </span>
                   </div>
                   {step.description ? (
                     <p className="mt-2 text-xs leading-5 text-muted-foreground">

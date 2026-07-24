@@ -19,11 +19,11 @@ export function PageHeader({
     <div className="flex flex-col gap-4 border-b border-border-strong pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+          <p className="text-xs font-semibold tracking-wide text-accent uppercase">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-1 text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+        <h1 className="mt-1 text-3xl leading-tight font-semibold text-foreground sm:text-4xl">
           {title}
         </h1>
         {description ? (

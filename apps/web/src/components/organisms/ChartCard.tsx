@@ -47,8 +47,16 @@ export function ChartCard({ title, description, data }: ChartCardProps) {
             >
               <defs>
                 <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+                  <stop
+                    offset="5%"
+                    stopColor="var(--chart-1)"
+                    stopOpacity={0.25}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--chart-1)"
+                    stopOpacity={0.02}
+                  />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />

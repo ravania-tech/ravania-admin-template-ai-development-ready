@@ -21,7 +21,7 @@ type PermissionMatrixProps = {
 export function PermissionMatrix({ groups }: PermissionMatrixProps) {
   return (
     <Card className="overflow-hidden">
-      <div className="grid min-w-[720px] grid-cols-[220px_1fr] border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="grid min-w-[720px] grid-cols-[220px_1fr] border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         <span>Resource</span>
         <span>Permissions</span>
       </div>
@@ -32,7 +32,9 @@ export function PermissionMatrix({ groups }: PermissionMatrixProps) {
               className="grid grid-cols-[220px_1fr] gap-4 px-4 py-4"
               key={group.resource}
             >
-              <p className="text-sm font-medium text-foreground">{group.resource}</p>
+              <p className="text-sm font-medium text-foreground">
+                {group.resource}
+              </p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {group.permissions.map((permission) => (
                   <Label

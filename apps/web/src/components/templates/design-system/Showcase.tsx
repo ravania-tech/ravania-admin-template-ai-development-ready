@@ -47,9 +47,13 @@ export function ComponentExample({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>{title}</CardTitle>
-            {description ? <CardDescription>{description}</CardDescription> : null}
+            {description ? (
+              <CardDescription>{description}</CardDescription>
+            ) : null}
           </div>
-          <Badge tone={status === "stable" ? "success" : "warning"}>{status}</Badge>
+          <Badge tone={status === "stable" ? "success" : "warning"}>
+            {status}
+          </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -69,7 +73,7 @@ export function PropsTable({
 }) {
   return (
     <Card className="overflow-hidden">
-      <div className="grid grid-cols-[160px_180px_1fr] border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="grid grid-cols-[160px_180px_1fr] border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         <span>Prop</span>
         <span>Type</span>
         <span>Usage</span>

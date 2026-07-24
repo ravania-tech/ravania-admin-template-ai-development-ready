@@ -12,7 +12,10 @@ type ProgressProps = ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> & {
 export function Progress({ className, value = 0, ...props }: ProgressProps) {
   return (
     <ProgressPrimitive.Root
-      className={cn("relative h-2 w-full overflow-hidden rounded-full bg-surface-subtle", className)}
+      className={cn(
+        "relative h-2 w-full overflow-hidden rounded-full bg-surface-subtle",
+        className,
+      )}
       value={value}
       {...props}
     >

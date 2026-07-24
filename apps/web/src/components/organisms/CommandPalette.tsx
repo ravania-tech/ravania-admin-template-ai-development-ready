@@ -29,7 +29,10 @@ export function CommandPalette() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="hidden w-80 justify-between sm:flex" variant="outline">
+        <Button
+          className="hidden w-80 justify-between sm:flex"
+          variant="outline"
+        >
           <span className="inline-flex items-center gap-2 text-muted-foreground">
             <Search aria-hidden className="h-4 w-4" />
             Search or jump to

@@ -27,7 +27,7 @@ export function MenubarTrigger({
   return (
     <MenubarPrimitive.Trigger
       className={cn(
-        "flex cursor-default select-none items-center rounded-md px-3 py-1.5 text-sm font-semibold outline-none focus:bg-primary/8 focus:text-primary data-[state=open]:bg-primary/8 data-[state=open]:text-primary",
+        "flex cursor-default items-center rounded-md px-3 py-1.5 text-sm font-semibold outline-none select-none focus:bg-primary/8 focus:text-primary data-[state=open]:bg-primary/8 data-[state=open]:text-primary",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ export function MenubarItem({
   return (
     <MenubarPrimitive.Item
       className={cn(
-        "flex cursor-default select-none items-center rounded-md px-2.5 py-2 text-sm font-medium outline-none focus:bg-primary/8 focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "flex cursor-default items-center rounded-md px-2.5 py-2 text-sm font-medium outline-none select-none focus:bg-primary/8 focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}

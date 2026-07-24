@@ -11,7 +11,10 @@ export function NavigationMenu({
 }: ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Root>) {
   return (
     <NavigationMenuPrimitive.Root
-      className={cn("relative z-10 flex max-w-max flex-1 items-center justify-center", className)}
+      className={cn(
+        "relative z-10 flex max-w-max flex-1 items-center justify-center",
+        className,
+      )}
       {...props}
     />
   );
@@ -23,7 +26,10 @@ export function NavigationMenuList({
 }: ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.List>) {
   return (
     <NavigationMenuPrimitive.List
-      className={cn("group flex flex-1 list-none items-center justify-center gap-1", className)}
+      className={cn(
+        "group flex flex-1 list-none items-center justify-center gap-1",
+        className,
+      )}
       {...props}
     />
   );
@@ -54,7 +60,7 @@ export function NavigationMenuContent({
   return (
     <NavigationMenuPrimitive.Content
       className={cn(
-        "left-0 top-0 w-full rounded-lg border border-border bg-surface p-4 shadow-soft md:absolute md:w-auto",
+        "top-0 left-0 w-full rounded-lg border border-border bg-surface p-4 shadow-soft md:absolute md:w-auto",
         className,
       )}
       {...props}
@@ -67,7 +73,7 @@ export function NavigationMenuViewport({
   ...props
 }: ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Viewport>) {
   return (
-    <div className="absolute left-0 top-full flex justify-center">
+    <div className="absolute top-full left-0 flex justify-center">
       <NavigationMenuPrimitive.Viewport
         className={cn(
           "origin-top-center relative mt-2 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-lg border border-border bg-surface shadow-soft md:w-[var(--radix-navigation-menu-viewport-width)]",

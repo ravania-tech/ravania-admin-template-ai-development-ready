@@ -14,9 +14,13 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
 
   return (
     <div className={cn("relative", className)}>
-      <Input className="pr-10" type={visible ? "text" : "password"} {...props} />
+      <Input
+        className="pr-10"
+        type={visible ? "text" : "password"}
+        {...props}
+      />
       <IconButton
-        className="absolute right-1 top-1/2 -translate-y-1/2"
+        className="absolute top-1/2 right-1 -translate-y-1/2"
         icon={
           visible ? (
             <EyeOff aria-hidden className="h-4 w-4" />

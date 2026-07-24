@@ -10,7 +10,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
+        primary:
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
         secondary:
           "border border-border-strong bg-surface text-foreground shadow-sm hover:border-primary/40 hover:bg-surface-muted",
         outline:
@@ -73,7 +74,9 @@ export function Button({
       type={asChild ? undefined : type}
       {...props}
     >
-      {loading ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
+      {loading ? (
+        <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+      ) : null}
       {children}
     </Comp>
   );

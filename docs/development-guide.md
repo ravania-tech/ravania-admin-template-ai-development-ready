@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 20.19 or newer is recommended for the current frontend lint dependency tree.
+- Node.js 22.19 or newer (use `.nvmrc`).
 - npm 10 or newer.
 - Go 1.25.7 or newer.
 - PostgreSQL 16 or compatible.
@@ -40,8 +40,18 @@ go run ./cmd/api
 ```bash
 npm run lint --workspace apps/web
 npm run typecheck --workspace apps/web
+npm run test:unit --workspace apps/web
+npm run format:check
 cd apps/api && go test ./...
 ```
+
+Run `npm run format` before committing broad UI or documentation changes.
+
+## Demo Mode
+
+Set `DEMO_MODE=true` and `NEXT_PUBLIC_DEMO_MODE=true` only for local preview.
+The server validates that demo mode is off in production. The user menu resets
+the versioned browser fixtures.
 
 ## First Admin
 

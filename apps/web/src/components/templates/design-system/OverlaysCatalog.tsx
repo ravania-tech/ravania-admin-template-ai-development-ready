@@ -14,7 +14,12 @@ import {
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button, IconButton } from "@/components/atoms/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/Card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/atoms/Card";
 import {
   Command,
   CommandEmpty,
@@ -120,7 +125,9 @@ export function OverlaysCatalog() {
                       className="flex items-center justify-between rounded-md border border-border bg-surface-muted px-3 py-2 text-sm"
                       key={item}
                     >
-                      <span className="font-medium text-foreground">{item}</span>
+                      <span className="font-medium text-foreground">
+                        {item}
+                      </span>
                       <Badge tone="primary">Editable</Badge>
                     </div>
                   ))}
@@ -320,13 +327,19 @@ export function OverlaysCatalog() {
                 <div className="grid gap-3 text-sm md:grid-cols-2">
                   {[
                     ["Tooltip", "Label an icon or explain a compact control."],
-                    ["Popover", "Show short contextual content or quick options."],
+                    [
+                      "Popover",
+                      "Show short contextual content or quick options.",
+                    ],
                     ["Dropdown", "Collect secondary actions."],
                     ["Sheet", "Edit or filter while keeping page context."],
                     ["Dialog", "Interrupt for focused decisions."],
                     ["Command", "Jump quickly across actions or routes."],
                   ].map(([title, description]) => (
-                    <div className="rounded-md border border-border p-3" key={title}>
+                    <div
+                      className="rounded-md border border-border p-3"
+                      key={title}
+                    >
                       <p className="font-semibold text-foreground">{title}</p>
                       <p className="mt-1 leading-6 text-muted-foreground">
                         {description}

@@ -26,10 +26,5 @@ type BadgeProps = HTMLAttributes<HTMLSpanElement> &
   VariantProps<typeof badgeVariants>;
 
 export function Badge({ className, tone = "neutral", ...props }: BadgeProps) {
-  return (
-    <span
-      className={cn(badgeVariants({ tone }), className)}
-      {...props}
-    />
-  );
+  return <span className={cn(badgeVariants({ tone }), className)} {...props} />;
 }

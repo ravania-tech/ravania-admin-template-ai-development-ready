@@ -12,7 +12,10 @@ export function ToggleGroup({
 }: ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root>) {
   return (
     <ToggleGroupPrimitive.Root
-      className={cn("inline-flex items-center rounded-lg border border-border bg-surface p-1", className)}
+      className={cn(
+        "inline-flex items-center rounded-lg border border-border bg-surface p-1",
+        className,
+      )}
       {...props}
     />
   );

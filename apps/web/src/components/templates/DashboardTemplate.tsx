@@ -1,16 +1,10 @@
-import {
-  Activity,
-  Blocks,
-  Database,
-  FileText,
-  ShieldCheck,
-  UserPlus,
-  Users,
-} from "lucide-react";
+"use client";
+
+import { Activity, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
+import { Button } from "@/components/atoms/Button";
 import {
   Card,
   CardContent,
@@ -19,129 +13,128 @@ import {
   CardTitle,
 } from "@/components/atoms/Card";
 import { PageHeader } from "@/components/molecules/PageHeader";
-import { ActivityTimeline } from "@/components/organisms/ActivityTimeline";
-import { ChartCard } from "@/components/organisms/ChartCard";
+import { ResourceState } from "@/components/molecules/ResourceState";
 import { MetricCard } from "@/components/organisms/MetricCard";
-import {
-  activitySeries,
-  dashboardMetrics,
-  recentActivities,
-} from "@/config/demo-data";
-
-const stats = [
-  {
-    icon: Users,
-  },
-  {
-    icon: ShieldCheck,
-  },
-  {
-    icon: Database,
-  },
-  {
-    icon: Activity,
-  },
-];
+import { useApiResource } from "@/hooks/useApiResource";
+import { useAuthSession } from "@/hooks/useAuthSession";
+import { getDashboardSummary } from "@/services/resources-service";
+import type { AuditLog } from "@/types/api";
 
 export function DashboardTemplate() {
+  const { data, error, loading } = useApiResource(getDashboardSummary, []);
+  const { can, demo } = useAuthSession();
+
   return (
     <div className="space-y-6">
       <PageHeader
-        action={
-          <>
-            <Button asChild variant="secondary">
-              <Link href="/design-system">
-                <Blocks aria-hidden className="h-4 w-4" />
-                UI Kit
-              </Link>
-            </Button>
-            <Button variant="secondary">
-              <FileText aria-hidden className="h-4 w-4" />
-              Export
-            </Button>
-            <Button>
-              <UserPlus aria-hidden className="h-4 w-4" />
-              Invite user
-            </Button>
-          </>
-        }
-        description="Monitor access, activity, and workspace readiness from one place."
-        eyebrow="Workspace"
+        description="Monitor access, account activity, and workspace readiness."
+        eyebrow={demo ? "Demo workspace" : "Workspace"}
         title="Dashboard"
       />
+      <ResourceState error={error} loading={loading} />
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {dashboardMetrics.map((metric, index) => {
-          const stat = stats[index];
-          const Icon = stat.icon;
-          return (
-            <MetricCard
-              change={metric.change}
-              changeTone={metric.tone}
-              icon={Icon}
-              key={metric.label}
-              label={metric.label}
-              value={metric.value}
-            />
-          );
-        })}
-      </section>
-      <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <ChartCard
-          data={activitySeries}
-          description="Weekly activity events across access and workspace actions."
-          title="Activity trend"
+        <MetricCard
+          change="Current"
+          changeTone="neutral"
+          icon={Users}
+          label="Active users"
+          value={String(data?.active_users ?? 0)}
         />
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>Latest notable workspace events.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ActivityTimeline items={recentActivities} />
-          </CardContent>
-        </Card>
+        <MetricCard
+          change="Assignable"
+          changeTone="neutral"
+          icon={ShieldCheck}
+          label="Roles"
+          value={String(data?.assignable_roles ?? 0)}
+        />
+        <MetricCard
+          change="Last 24 hours"
+          changeTone="neutral"
+          icon={Activity}
+          label="Audit events"
+          value={String(data?.audit_events_24h ?? 0)}
+        />
+        <MetricCard
+          change="Live check"
+          changeTone={data?.readiness === "ready" ? "success" : "warning"}
+          icon={ShieldCheck}
+          label="API readiness"
+          value={data?.readiness === "ready" ? "Ready" : "Unavailable"}
+        />
       </section>
-      <section className="grid gap-4 xl:grid-cols-[1fr_1fr]">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
           <CardHeader>
-            <CardTitle>Access overview</CardTitle>
-            <CardDescription>Current roles and setup state.</CardDescription>
+            <CardTitle>Recent security activity</CardTitle>
+            <CardDescription>
+              The latest recorded access events.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {["Super Admin", "Admin", "Viewer"].map((role) => (
-              <div
-                className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
-                key={role}
-              >
-                <span className="text-sm font-medium text-foreground">
-                  {role}
-                </span>
-                <Badge tone={role === "Super Admin" ? "success" : "neutral"}>
-                  Ready
-                </Badge>
-              </div>
-            ))}
+          <CardContent className="divide-y divide-border">
+            {data?.recent_audit_events.length ? (
+              data.recent_audit_events.map((event) => (
+                <ActivityRow event={event} key={event.id} />
+              ))
+            ) : (
+              <p className="py-4 text-sm text-muted-foreground">
+                No activity has been recorded.
+              </p>
+            )}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Operational checklist</CardTitle>
-            <CardDescription>Recommended setup items before launch.</CardDescription>
+            <CardTitle>Quick actions</CardTitle>
+            <CardDescription>Shown according to your access.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {["Configure email sender", "Review default roles", "Enable backup monitoring"].map(
-              (item, index) => (
-                <div className="flex items-center gap-3" key={item}>
-                  <Badge tone={index === 0 ? "warning" : "info"}>
-                    {index === 0 ? "Todo" : "Review"}
-                  </Badge>
-                  <span className="text-sm text-foreground">{item}</span>
-                </div>
-              ),
-            )}
+          <CardContent className="grid gap-2">
+            {can("users.create") ? (
+              <Button asChild variant="secondary">
+                <Link href="/users">Provision user</Link>
+              </Button>
+            ) : null}
+            {can("roles.read") ? (
+              <Button asChild variant="secondary">
+                <Link href="/roles">Review roles</Link>
+              </Button>
+            ) : null}
+            {can("audit_logs.read") ? (
+              <Button asChild variant="secondary">
+                <Link href="/audit-logs">View audit log</Link>
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       </section>
     </div>
   );
+}
+
+function ActivityRow({ event }: { event: AuditLog }) {
+  return (
+    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-foreground">
+          {event.action}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {event.actor_name || event.actor_email || "System"} ·{" "}
+          {event.object_label || event.resource_type}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <Badge tone="neutral">{event.resource_type}</Badge>
+        <time className="text-xs text-muted-foreground">
+          {formatDate(event.created_at)}
+        </time>
+      </div>
+    </div>
+  );
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
 }

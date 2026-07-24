@@ -53,6 +53,9 @@ func TestTokenServiceIssuesAndVerifiesAccessToken(t *testing.T) {
 	if !claims.HasPermission("users.read") {
 		t.Fatal("expected users.read permission in token claims")
 	}
+	if len(claims.Permissions) != 0 {
+		t.Fatal("super admin token should omit expanded permission claims")
+	}
 }
 
 func TestRefreshTokenFactoryHashesOpaqueTokens(t *testing.T) {

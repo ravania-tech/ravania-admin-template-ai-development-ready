@@ -6,7 +6,11 @@ import { useState } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
 
 import { Button } from "@/components/atoms/Button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/molecules/Popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/molecules/Popover";
 import { cn } from "@/lib/utils";
 
 type DateRangePickerProps = {
@@ -40,7 +44,10 @@ export function DateRangePicker({
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          className={cn("w-full justify-start text-left font-normal", className)}
+          className={cn(
+            "w-full justify-start text-left font-normal",
+            className,
+          )}
           variant="outline"
         >
           <Calendar aria-hidden className="h-4 w-4" />

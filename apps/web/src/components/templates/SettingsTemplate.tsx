@@ -1,10 +1,23 @@
-import { Save } from "lucide-react";
+"use client";
 
+import type { ColumnDef } from "@tanstack/react-table";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+
+import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
+import { Checkbox } from "@/components/atoms/Checkbox";
 import { Input } from "@/components/atoms/Input";
 import { Label } from "@/components/atoms/Label";
-import { Switch } from "@/components/atoms/Switch";
-import { FormField } from "@/components/molecules/FormField";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/molecules/Dialog";
+import { ResourceState } from "@/components/molecules/ResourceState";
 import {
   Select,
   SelectContent,
@@ -12,66 +25,237 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/molecules/Select";
-import { PageHeader } from "@/components/molecules/PageHeader";
-import { SettingsSection } from "@/components/organisms/SettingsSection";
+import { useToast } from "@/components/molecules/Toast";
+import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
+import { useAuthSession } from "@/hooks/useAuthSession";
+import { listSettings, upsertSetting } from "@/services/resources-service";
+import type { AppSetting } from "@/types/api";
 
 export function SettingsTemplate() {
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        action={
-          <Button>
-            <Save aria-hidden className="h-4 w-4" />
-            Save changes
-          </Button>
+  const { toast } = useToast();
+  const { can } = useAuthSession();
+  const [settings, setSettings] = useState<AppSetting[]>([]);
+  const [editing, setEditing] = useState<AppSetting | null | undefined>();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setSettings((await listSettings({ pageSize: 100, sort: "key" })).items);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    listSettings({ pageSize: 100, sort: "key" })
+      .then((result) => {
+        if (active) setSettings(result.items);
+      })
+      .catch((value) => {
+        if (active) {
+          setError(value instanceof Error ? value.message : "Unable to load.");
         }
-        description="Configure application-level defaults and operational preferences."
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    const data = new FormData(event.currentTarget);
+    const valueType = String(
+      data.get("value_type"),
+    ) as AppSetting["value_type"];
+    try {
+      await upsertSetting({
+        key: String(data.get("key")),
+        value: parseValue(String(data.get("value")), valueType),
+        description: String(data.get("description")),
+        is_public: data.get("is_public") === "on",
+        value_type: valueType,
+        is_secret: data.get("is_secret") === "on",
+      });
+      await load();
+      setEditing(undefined);
+      toast({ title: "Setting saved", tone: "success" });
+    } catch (value) {
+      setError(value instanceof Error ? value.message : "Unable to save.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const columns: ColumnDef<AppSetting>[] = [
+    {
+      accessorKey: "key",
+      header: "Key",
+      cell: ({ row }) => (
+        <button
+          className="font-mono text-sm font-medium text-primary hover:underline"
+          onClick={() => setEditing(row.original)}
+          type="button"
+        >
+          {row.original.key}
+        </button>
+      ),
+    },
+    {
+      accessorKey: "value",
+      header: "Value",
+      cell: ({ row }) =>
+        row.original.is_secret ? (
+          <span className="text-muted-foreground">••••••••</span>
+        ) : (
+          <span className="line-clamp-2 max-w-md">
+            {JSON.stringify(row.original.value)}
+          </span>
+        ),
+    },
+    {
+      accessorKey: "value_type",
+      header: "Type",
+      cell: ({ row }) => (
+        <Badge tone="neutral">{row.original.value_type}</Badge>
+      ),
+    },
+    {
+      id: "visibility",
+      header: "Visibility",
+      cell: ({ row }) => (
+        <Badge tone={row.original.is_public ? "info" : "neutral"}>
+          {row.original.is_public ? "Public" : "Server"}
+        </Badge>
+      ),
+    },
+    { accessorKey: "version", header: "Version" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <ResourceState error={error} loading={loading} />
+      <ResourceListTemplate
+        action={
+          can("settings.update") ? (
+            <Button onClick={() => setEditing(null)}>
+              <Plus aria-hidden className="h-4 w-4" />
+              Add setting
+            </Button>
+          ) : null
+        }
+        columns={columns}
+        data={settings}
+        description="Manage typed application configuration without embedding project-specific rules."
+        searchKeys={["key", "description", "value_type"]}
         title="Settings"
       />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <SettingsSection
-          description="Basic display and localization settings."
-          title="Application"
-        >
-          <div className="space-y-4">
-            <FormField htmlFor="app-name" label="Application name">
-              <Input defaultValue="Admin Workspace" id="app-name" />
-            </FormField>
-            <FormField htmlFor="timezone" label="Timezone">
-              <Select defaultValue="utc">
-                <SelectTrigger id="timezone">
-                  <SelectValue placeholder="Select timezone" />
+      <Dialog
+        onOpenChange={(open) => !open && setEditing(undefined)}
+        open={editing !== undefined}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editing ? "Edit setting" : "Add setting"}
+            </DialogTitle>
+            <DialogDescription>
+              Secret values are masked after they are saved.
+            </DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-4" onSubmit={submit}>
+            <Field id="setting-key" label="Key">
+              <Input
+                defaultValue={editing?.key}
+                id="setting-key"
+                name="key"
+                pattern="[a-z0-9_.-]+"
+                readOnly={Boolean(editing)}
+                required
+              />
+            </Field>
+            <Field id="setting-value" label="Value">
+              <Input
+                defaultValue={
+                  editing?.is_secret ? "" : serializeValue(editing?.value)
+                }
+                id="setting-value"
+                name="value"
+                required
+              />
+            </Field>
+            <Field id="setting-type" label="Type">
+              <Select
+                defaultValue={editing?.value_type ?? "string"}
+                name="value_type"
+              >
+                <SelectTrigger id="setting-type">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="utc">UTC</SelectItem>
-                  <SelectItem value="asia-jakarta">Asia/Jakarta</SelectItem>
-                  <SelectItem value="america-new-york">America/New York</SelectItem>
+                  {["string", "number", "boolean", "object", "array"].map(
+                    (type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
               </Select>
-            </FormField>
-          </div>
-        </SettingsSection>
-        <SettingsSection
-          description="Common policy switches for internal applications."
-          title="Security"
-        >
-          <div className="space-y-4">
-            {[
-              "Require strong passwords",
-              "Notify admins on failed login spikes",
-              "Record audit events for settings changes",
-            ].map((item, index) => (
-              <Label
-                className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2"
-                key={item}
-              >
-                <span className="text-sm font-medium">{item}</span>
-                <Switch defaultChecked={index !== 1} />
-              </Label>
-            ))}
-          </div>
-        </SettingsSection>
-      </div>
+            </Field>
+            <Field id="setting-description" label="Description">
+              <Input
+                defaultValue={editing?.description}
+                id="setting-description"
+                name="description"
+              />
+            </Field>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox defaultChecked={editing?.is_public} name="is_public" />
+              Public setting
+            </Label>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox defaultChecked={editing?.is_secret} name="is_secret" />
+              Secret value
+            </Label>
+            <DialogFooter>
+              <Button loading={saving} type="submit">
+                Save setting
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
+}
+
+function Field({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
+function parseValue(value: string, type: AppSetting["value_type"]) {
+  if (type === "string") return value;
+  if (type === "number") return Number(value);
+  if (type === "boolean") return value === "true";
+  return JSON.parse(value);
+}
+
+function serializeValue(value: unknown) {
+  return typeof value === "string" ? value : JSON.stringify(value ?? "");
 }

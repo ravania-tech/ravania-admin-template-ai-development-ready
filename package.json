@@ -8,12 +8,22 @@
   "scripts": {
     "dev": "npm run dev --workspace apps/web",
     "build": "npm run build --workspace apps/web",
+    "format": "bash scripts/format.sh --write",
+    "format:check": "bash scripts/format.sh --check",
     "lint": "npm run lint --workspace apps/web",
     "typecheck": "npm run typecheck --workspace apps/web",
     "test": "npm run test --workspace apps/web --if-present"
   },
   "engines": {
-    "node": ">=20.19.0",
+    "node": ">=22.19.0",
     "npm": ">=10"
+  },
+  "overrides": {
+    "postcss": "8.5.23",
+    "sharp": "0.35.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

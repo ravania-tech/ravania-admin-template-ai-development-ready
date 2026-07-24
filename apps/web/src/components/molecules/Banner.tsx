@@ -21,7 +21,9 @@ export function Banner({ title, description, action, className }: BannerProps) {
       <div>
         <p className="text-sm font-semibold text-foreground">{title}</p>
         {description ? (
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            {description}
+          </p>
         ) : null}
       </div>
       {action ?? <Button size="sm">Review</Button>}

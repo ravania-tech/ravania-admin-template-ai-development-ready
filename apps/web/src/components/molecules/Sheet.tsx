@@ -11,7 +11,9 @@ export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 
-type SheetContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+type SheetContentProps = ComponentPropsWithoutRef<
+  typeof DialogPrimitive.Content
+> & {
   side?: "left" | "right";
 };
 
@@ -35,7 +37,7 @@ export function SheetContent({
         {children}
         <DialogPrimitive.Close asChild>
           <IconButton
-            className="absolute right-3 top-3"
+            className="absolute top-3 right-3"
             icon={<X aria-hidden className="h-4 w-4" />}
             label="Close panel"
             size="sm"
@@ -46,12 +48,23 @@ export function SheetContent({
   );
 }
 
-export function SheetHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function SheetHeader({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("space-y-1.5", className)} {...props} />;
 }
 
-export function SheetFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mt-auto flex justify-end gap-2", className)} {...props} />;
+export function SheetFooter({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("mt-auto flex justify-end gap-2", className)}
+      {...props}
+    />
+  );
 }
 
 export const SheetTitle = DialogPrimitive.Title;

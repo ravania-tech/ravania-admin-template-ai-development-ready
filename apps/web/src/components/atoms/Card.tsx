@@ -23,7 +23,7 @@ export function CardHeader({ className, ...props }: CardProps) {
 export function CardTitle({ className, ...props }: CardProps) {
   return (
     <div
-      className={cn("text-base font-semibold leading-none", className)}
+      className={cn("text-base leading-none font-semibold", className)}
       {...props}
     />
   );
@@ -45,7 +45,10 @@ export function CardContent({ className, ...props }: CardProps) {
 export function CardFooter({ className, ...props }: CardProps) {
   return (
     <div
-      className={cn("flex items-center gap-2 border-t border-border p-5", className)}
+      className={cn(
+        "flex items-center gap-2 border-t border-border p-5",
+        className,
+      )}
       {...props}
     />
   );

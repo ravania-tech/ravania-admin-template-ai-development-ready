@@ -65,3 +65,21 @@
 - Added dedicated catalog routes for data display, overlays, page sections, and application patterns.
 - Used existing components and lightweight compositions before adding new dependencies.
 - Deferred full calendar, maps, and drag-and-drop board functionality until a concrete workflow requires them.
+
+## 2026-07-25: Generic Admin Foundation Upgrade
+
+- Reused only domain-neutral patterns from the fulfillment reference: BFF cookie
+  sessions, refresh coordination, IAM workspaces, typed settings, session
+  controls, dashboard summary, audit context, health separation, and request
+  hardening.
+- Kept fulfillment, organization, sequence, outbox, and other client workflow
+  concepts outside this starter.
+- Chose a same-origin Next.js BFF so browser code never handles bearer or refresh
+  tokens directly.
+- Made `super_admin` authoritative and compacted its JWT permission claims.
+- Added an explicit browser-local demo adapter; production startup rejects demo
+  mode.
+- Kept `/design-system` development-open and production-off by default. Explicit
+  production enablement still requires authentication and `ui_kit.read`.
+- Added a small in-product change log and OpenAPI contract to make upgrades
+  discoverable for future projects.

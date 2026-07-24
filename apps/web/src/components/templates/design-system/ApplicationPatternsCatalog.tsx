@@ -164,7 +164,10 @@ export function ApplicationPatternsCatalog() {
                 <div className="space-y-4">
                   <DescriptionList
                     items={[
-                      { term: "Status", description: <Badge tone="success">Active</Badge> },
+                      {
+                        term: "Status",
+                        description: <Badge tone="success">Active</Badge>,
+                      },
                       { term: "Owner", description: "Admin Team" },
                       { term: "Updated", description: "Today at 11:20" },
                     ]}
@@ -198,7 +201,9 @@ export function ApplicationPatternsCatalog() {
               <SplitPanelTemplate
                 sidebar={
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold text-foreground">Queue</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      Queue
+                    </p>
                     {["Needs review", "Assigned", "Completed"].map((item) => (
                       <div
                         className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
@@ -233,7 +238,10 @@ export function ApplicationPatternsCatalog() {
                 description="Guide users through setup without overloading one form."
                 steps={[
                   { label: "Basics", description: "Name and ownership." },
-                  { label: "Rules", description: "Workflow and access settings." },
+                  {
+                    label: "Rules",
+                    description: "Workflow and access settings.",
+                  },
                   { label: "Review", description: "Confirm before saving." },
                 ]}
                 title="Setup workflow"

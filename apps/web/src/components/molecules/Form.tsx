@@ -85,7 +85,9 @@ export function ControlledFormField<
         <FormItem>
           <FormLabel>{label}</FormLabel>
           {children(renderProps)}
-          {description ? <FormDescription>{description}</FormDescription> : null}
+          {description ? (
+            <FormDescription>{description}</FormDescription>
+          ) : null}
           <FormMessage>{fieldState.error?.message as ReactNode}</FormMessage>
         </FormItem>
       )}

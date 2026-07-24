@@ -14,6 +14,9 @@ export default defineConfig({
   },
   webServer: {
     command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${e2ePort}`,
+    env: {
+      DESIGN_SYSTEM_ENABLED: "true",
+    },
     url: baseURL,
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "1",
     timeout: 180_000,

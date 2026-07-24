@@ -13,14 +13,20 @@ type CarouselProps = {
 };
 
 export function Carousel({ items, className }: CarouselProps) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start" });
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: false,
+    align: "start",
+  });
 
   return (
     <div className={cn("relative", className)}>
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="-ml-4 flex">
           {items.map((item, index) => (
-            <div className="min-w-0 flex-[0_0_85%] pl-4 sm:flex-[0_0_50%] lg:flex-[0_0_33.333%]" key={index}>
+            <div
+              className="min-w-0 flex-[0_0_85%] pl-4 sm:flex-[0_0_50%] lg:flex-[0_0_33.333%]"
+              key={index}
+            >
               {item}
             </div>
           ))}

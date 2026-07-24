@@ -1,61 +1,210 @@
-import { KeyRound, Save } from "lucide-react";
+"use client";
 
+import { KeyRound, LogOut } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+
+import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/molecules/Dialog";
 import { FormField } from "@/components/molecules/FormField";
 import { PageHeader } from "@/components/molecules/PageHeader";
+import { PasswordInput } from "@/components/molecules/PasswordInput";
+import { ResourceState } from "@/components/molecules/ResourceState";
+import { useToast } from "@/components/molecules/Toast";
 import { ProfileSummary } from "@/components/organisms/ProfileSummary";
 import { SettingsSection } from "@/components/organisms/SettingsSection";
+import { useAuthSession } from "@/hooks/useAuthSession";
+import {
+  changePassword,
+  listSessions,
+  revokeSession,
+} from "@/services/resources-service";
+import type { Session } from "@/types/api";
 
 export function ProfileTemplate() {
+  const { user, demo } = useAuthSession();
+  const { toast } = useToast();
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const initials = (user?.name ?? "Admin User")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  const load = useCallback(async () => {
+    setSessions(await listSessions());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    listSessions()
+      .then((items) => {
+        if (active) setSessions(items);
+      })
+      .catch((value) => {
+        if (active) {
+          setError(
+            value instanceof Error ? value.message : "Unable to load sessions.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function submitPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    const data = new FormData(event.currentTarget);
+    const next = String(data.get("new_password"));
+    if (next !== String(data.get("confirm_password"))) {
+      setError("Password confirmation does not match.");
+      setSaving(false);
+      return;
+    }
+    try {
+      await changePassword(String(data.get("current_password")), next);
+      setPasswordOpen(false);
+      toast({
+        title: demo ? "Demo password flow completed" : "Password changed",
+        tone: "success",
+      });
+    } catch (value) {
+      setError(value instanceof Error ? value.message : "Unable to update.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleRevoke(id: string) {
+    try {
+      await revokeSession(id);
+      await load();
+      toast({ title: "Session revoked", tone: "success" });
+    } catch (value) {
+      setError(value instanceof Error ? value.message : "Unable to revoke.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         action={
-          <Button variant="secondary">
+          <Button onClick={() => setPasswordOpen(true)} variant="secondary">
             <KeyRound aria-hidden className="h-4 w-4" />
-            Security
+            Change password
           </Button>
         }
-        description="Manage your account details and security preferences."
+        description="Review your identity and manage active sessions."
         title="Profile"
       />
+      <ResourceState error={error} loading={loading} />
       <ProfileSummary
-        email="admin@example.com"
-        initials="AU"
-        name="Admin User"
-        role="Super Admin"
+        email={user?.email ?? "admin@example.com"}
+        initials={initials || "AU"}
+        name={user?.name ?? "Admin User"}
+        role={user?.roles?.[0]?.replaceAll("_", " ") ?? "User"}
       />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <SettingsSection
-          description="These fields demonstrate a standard profile edit surface."
-          title="Account details"
-        >
-          <div className="space-y-4">
-            <FormField htmlFor="profile-name" label="Name">
-              <Input defaultValue="Admin User" id="profile-name" />
+      <SettingsSection
+        description="Revoke sessions you no longer recognize."
+        title="Active sessions"
+      >
+        <div className="space-y-3">
+          {sessions.map((session) => (
+            <div
+              className="flex flex-col gap-3 rounded-lg border border-border px-3 py-3 sm:flex-row sm:items-center"
+              key={session.id}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-sm font-medium">
+                    {session.user_agent || "Unknown browser"}
+                  </p>
+                  <Badge tone="success">Active</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {session.ip_address || "Unknown IP"} · expires{" "}
+                  {formatDate(session.expires_at)}
+                </p>
+              </div>
+              <Button
+                onClick={() => void handleRevoke(session.id)}
+                size="sm"
+                variant="danger"
+              >
+                <LogOut aria-hidden className="h-4 w-4" />
+                Revoke
+              </Button>
+            </div>
+          ))}
+        </div>
+      </SettingsSection>
+      <Dialog onOpenChange={setPasswordOpen} open={passwordOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change password</DialogTitle>
+            <DialogDescription>
+              Use at least 12 characters. Other sessions will be revoked.
+            </DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-4" onSubmit={submitPassword}>
+            <FormField htmlFor="current-password" label="Current password">
+              <PasswordInput
+                id="current-password"
+                name="current_password"
+                required
+              />
             </FormField>
-            <FormField htmlFor="profile-email" label="Email">
-              <Input defaultValue="admin@example.com" id="profile-email" />
+            <FormField htmlFor="new-password" label="New password">
+              <PasswordInput
+                id="new-password"
+                minLength={12}
+                name="new_password"
+                required
+              />
             </FormField>
-            <Button>
-              <Save aria-hidden className="h-4 w-4" />
-              Save profile
-            </Button>
-          </div>
-        </SettingsSection>
-        <SettingsSection
-          description="Session controls can be connected to backend session endpoints."
-          title="Active sessions"
-        >
-          <div className="rounded-lg border border-border px-3 py-3">
-            <p className="text-sm font-medium text-foreground">Current browser</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Signed in from this device.
-            </p>
-          </div>
-        </SettingsSection>
-      </div>
+            <FormField htmlFor="confirm-password" label="Confirm password">
+              <Input
+                id="confirm-password"
+                minLength={12}
+                name="confirm_password"
+                required
+                type="password"
+              />
+            </FormField>
+            <DialogFooter>
+              <Button loading={saving} type="submit">
+                Update password
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
 }

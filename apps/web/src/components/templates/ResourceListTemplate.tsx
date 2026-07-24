@@ -17,6 +17,7 @@ type ResourceListTemplateProps<TData extends object> = {
   filters?: ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
+  mobileCard?: (item: TData) => ReactNode;
 };
 
 export function ResourceListTemplate<TData extends object>({
@@ -29,6 +30,7 @@ export function ResourceListTemplate<TData extends object>({
   filters,
   emptyTitle,
   emptyDescription,
+  mobileCard,
 }: ResourceListTemplateProps<TData>) {
   const [search, setSearch] = useState("");
   const filteredData = useMemo(() => {
@@ -60,6 +62,7 @@ export function ResourceListTemplate<TData extends object>({
         data={filteredData}
         emptyDescription={emptyDescription}
         emptyTitle={emptyTitle}
+        mobileCard={mobileCard}
       />
     </div>
   );

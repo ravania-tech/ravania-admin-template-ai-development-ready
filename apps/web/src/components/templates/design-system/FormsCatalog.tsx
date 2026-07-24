@@ -24,11 +24,20 @@ import { NumberInput } from "@/components/molecules/NumberInput";
 import { OtpInput } from "@/components/molecules/OtpInput";
 import { PhoneInput } from "@/components/molecules/PhoneInput";
 import { RadioCardGroup } from "@/components/molecules/RadioCardGroup";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/molecules/Select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/molecules/Select";
 import { TagInput } from "@/components/molecules/TagInput";
 import { TimePicker } from "@/components/molecules/TimePicker";
 import { RichTextEditor } from "@/components/organisms/RichTextEditor";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 const options = [
   { label: "Admin", value: "admin" },
@@ -52,7 +61,11 @@ export function FormsCatalog() {
       <section className="grid gap-4 xl:grid-cols-2">
         <ComponentExample title="Basic fields">
           <div className="grid gap-4">
-            <FormField htmlFor="input" label="Input" hint="Use helper text for clarity.">
+            <FormField
+              htmlFor="input"
+              label="Input"
+              hint="Use helper text for clarity."
+            >
               <Input id="input" placeholder="Text input" />
             </FormField>
             <FormField htmlFor="textarea" label="Textarea">
@@ -80,7 +93,11 @@ export function FormsCatalog() {
               </SelectContent>
             </Select>
             <Combobox options={options} value="viewer" />
-            <MultiSelect onValueChange={setMulti} options={options} value={multi} />
+            <MultiSelect
+              onValueChange={setMulti}
+              options={options}
+              value={multi}
+            />
             <TagInput onValueChange={setTags} value={tags} />
           </div>
         </ComponentExample>

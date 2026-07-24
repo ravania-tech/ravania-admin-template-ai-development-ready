@@ -16,11 +16,7 @@ type AlertProps = HTMLAttributes<HTMLDivElement> & {
   tone?: AlertTone;
 };
 
-export function Alert({
-  className,
-  tone = "neutral",
-  ...props
-}: AlertProps) {
+export function Alert({ className, tone = "neutral", ...props }: AlertProps) {
   return (
     <div
       role="status"
@@ -45,5 +41,7 @@ export function AlertDescription({
   className,
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("mt-1 leading-6 opacity-90", className)} {...props} />;
+  return (
+    <p className={cn("mt-1 leading-6 opacity-90", className)} {...props} />
+  );
 }

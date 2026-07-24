@@ -11,7 +11,12 @@ import {
 
 import { Avatar, AvatarFallback } from "@/components/atoms/Avatar";
 import { Badge } from "@/components/atoms/Badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/Card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/atoms/Card";
 import { Progress } from "@/components/atoms/Progress";
 import { StatusDot } from "@/components/atoms/StatusDot";
 import { DescriptionList } from "@/components/molecules/DescriptionList";
@@ -123,20 +128,29 @@ export function DataDisplayCatalog() {
         >
           <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-foreground">Review team</p>
+              <p className="text-sm font-semibold text-foreground">
+                Review team
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Show ownership without expanding the full user list.
               </p>
             </div>
             <div className="flex items-center">
               {["AR", "BL", "CM", "DN"].map((name, index) => (
-                <Avatar className="-ml-2 first:ml-0 ring-2 ring-surface" key={name}>
-                  <AvatarFallback className={index % 2 ? "bg-accent" : undefined}>
+                <Avatar
+                  className="-ml-2 ring-2 ring-surface first:ml-0"
+                  key={name}
+                >
+                  <AvatarFallback
+                    className={index % 2 ? "bg-accent" : undefined}
+                  >
                     {name}
                   </AvatarFallback>
                 </Avatar>
               ))}
-              <Badge className="ml-3" tone="primary">+8</Badge>
+              <Badge className="ml-3" tone="primary">
+                +8
+              </Badge>
             </div>
           </div>
         </ComponentExample>
@@ -153,7 +167,9 @@ export function DataDisplayCatalog() {
               >
                 <span className="flex items-center gap-2">
                   <StatusDot tone={row.tone} />
-                  <span className="font-medium text-foreground">{row.label}</span>
+                  <span className="font-medium text-foreground">
+                    {row.label}
+                  </span>
                 </span>
                 <span className="text-muted-foreground">{row.value}</span>
               </ListGroupItem>
@@ -170,7 +186,10 @@ export function DataDisplayCatalog() {
             items={[
               { term: "Record ID", description: "REC-2026-0018" },
               { term: "Owner", description: "Operations Admin" },
-              { term: "Priority", description: <Badge tone="warning">Medium</Badge> },
+              {
+                term: "Priority",
+                description: <Badge tone="warning">Medium</Badge>,
+              },
               { term: "Updated", description: "Today at 11:20" },
             ]}
           />
@@ -242,7 +261,7 @@ export function DataDisplayCatalog() {
                 className="rounded-md border border-border bg-surface p-3 text-center"
                 key={item.day}
               >
-                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground uppercase">
                   {item.day}
                 </p>
                 <p className="mt-2 text-lg font-semibold text-foreground">
@@ -286,23 +305,40 @@ export function DataDisplayCatalog() {
           <CardContent>
             <ul className="space-y-3 text-sm leading-6 text-muted-foreground">
               <li className="flex gap-3">
-                <Users aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <Users
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                />
                 Keep ownership visible but compact on list and detail screens.
               </li>
               <li className="flex gap-3">
-                <ListChecks aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <ListChecks
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                />
                 Use semantic tones consistently for status and priority.
               </li>
               <li className="flex gap-3">
-                <Layers3 aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                Use board previews for planning summaries, not complex workflow logic.
+                <Layers3
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                />
+                Use board previews for planning summaries, not complex workflow
+                logic.
               </li>
               <li className="flex gap-3">
-                <CalendarDays aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                Use calendar previews for density summaries before adding a full calendar.
+                <CalendarDays
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                />
+                Use calendar previews for density summaries before adding a full
+                calendar.
               </li>
               <li className="flex gap-3">
-                <FileText aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <FileText
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                />
                 Prefer description lists over free-form paragraphs for metadata.
               </li>
             </ul>

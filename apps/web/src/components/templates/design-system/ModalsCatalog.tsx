@@ -17,10 +17,19 @@ import {
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/Card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/atoms/Card";
 import { Input } from "@/components/atoms/Input";
 import { Textarea } from "@/components/atoms/Textarea";
-import { Alert, AlertDescription, AlertTitle } from "@/components/molecules/Alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/molecules/Alert";
 import {
   ConfirmDialog,
   ConfirmDialogAction,
@@ -86,7 +95,8 @@ const modalPositions = [
     label: "Top modal",
     position: "top" as const,
     icon: ArrowUp,
-    description: "Useful for short notices that should appear near the page header.",
+    description:
+      "Useful for short notices that should appear near the page header.",
   },
   {
     label: "Centered modal",
@@ -98,7 +108,8 @@ const modalPositions = [
     label: "Bottom modal",
     position: "bottom" as const,
     icon: ArrowDown,
-    description: "Useful for compact mobile-style decisions or contextual prompts.",
+    description:
+      "Useful for compact mobile-style decisions or contextual prompts.",
   },
 ];
 
@@ -112,7 +123,9 @@ const modalRules = [
 ];
 
 export function ModalsCatalog() {
-  const [linkedModal, setLinkedModal] = useState<"first" | "second" | null>(null);
+  const [linkedModal, setLinkedModal] = useState<"first" | "second" | null>(
+    null,
+  );
 
   return (
     <ShowcasePage
@@ -136,12 +149,13 @@ export function ModalsCatalog() {
               <DialogHeader>
                 <DialogTitle>Basic modal</DialogTitle>
                 <DialogDescription>
-                  Use this pattern for short admin decisions or compact previews.
+                  Use this pattern for short admin decisions or compact
+                  previews.
                 </DialogDescription>
               </DialogHeader>
               <div className="rounded-md border border-border bg-surface p-4 text-sm leading-6 text-muted-foreground">
-                Keep modal content concise. If the task needs navigation, filters, or
-                a large table, move it to a page or side sheet.
+                Keep modal content concise. If the task needs navigation,
+                filters, or a large table, move it to a page or side sheet.
               </div>
               <DialogFooter>
                 <DialogClose asChild>
@@ -174,14 +188,15 @@ export function ModalsCatalog() {
               <DialogHeader>
                 <DialogTitle>Required acknowledgement</DialogTitle>
                 <DialogDescription>
-                  Outside click and escape are disabled for this example. Use this
-                  only when accidental dismissal would create risk.
+                  Outside click and escape are disabled for this example. Use
+                  this only when accidental dismissal would create risk.
                 </DialogDescription>
               </DialogHeader>
               <Alert tone="warning">
                 <AlertTitle>Manual action required</AlertTitle>
                 <AlertDescription>
-                  The user must choose an action in the footer before continuing.
+                  The user must choose an action in the footer before
+                  continuing.
                 </AlertDescription>
               </Alert>
               <DialogFooter>
@@ -208,7 +223,8 @@ export function ModalsCatalog() {
               <DialogHeader>
                 <DialogTitle>Scrollable content</DialogTitle>
                 <DialogDescription>
-                  Use the scrollable option when modal content can exceed the viewport.
+                  Use the scrollable option when modal content can exceed the
+                  viewport.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -258,7 +274,9 @@ export function ModalsCatalog() {
                   <DialogContent position={option.position} size="sm">
                     <DialogHeader>
                       <DialogTitle>{option.label}</DialogTitle>
-                      <DialogDescription>{option.description}</DialogDescription>
+                      <DialogDescription>
+                        {option.description}
+                      </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                       <DialogClose asChild>
@@ -316,7 +334,10 @@ export function ModalsCatalog() {
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button onClick={() => setLinkedModal("first")} variant="secondary">
+                <Button
+                  onClick={() => setLinkedModal("first")}
+                  variant="secondary"
+                >
                   Back to first
                 </Button>
                 <DialogClose asChild>
@@ -343,8 +364,8 @@ export function ModalsCatalog() {
                     <DialogDescription>{option.description}</DialogDescription>
                   </DialogHeader>
                   <div className="rounded-md border border-border bg-surface-muted p-4 text-sm leading-6 text-muted-foreground">
-                    Select the smallest modal size that keeps the content readable
-                    without creating cramped actions.
+                    Select the smallest modal size that keeps the content
+                    readable without creating cramped actions.
                   </div>
                   <DialogFooter>
                     <DialogClose asChild>
@@ -413,7 +434,8 @@ export function ModalsCatalog() {
               <DialogHeader>
                 <DialogTitle>Create user</DialogTitle>
                 <DialogDescription>
-                  Keep form modals short. Move complex forms to a dedicated page.
+                  Keep form modals short. Move complex forms to a dedicated
+                  page.
                 </DialogDescription>
               </DialogHeader>
               <form className="grid gap-4 sm:grid-cols-2">
@@ -421,7 +443,11 @@ export function ModalsCatalog() {
                   <Input id="modal-name" placeholder="Name" />
                 </FormField>
                 <FormField htmlFor="modal-email" label="Email">
-                  <Input id="modal-email" placeholder="name@example.com" type="email" />
+                  <Input
+                    id="modal-email"
+                    placeholder="name@example.com"
+                    type="email"
+                  />
                 </FormField>
                 <FormField htmlFor="modal-role" label="Role">
                   <Input id="modal-role" placeholder="Administrator" />

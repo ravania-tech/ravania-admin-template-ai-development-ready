@@ -26,6 +26,11 @@ func PrincipalFromContext(ctx context.Context) (Principal, bool) {
 }
 
 func (p Principal) HasPermission(permission string) bool {
+	for _, role := range p.Roles {
+		if role == "super_admin" {
+			return true
+		}
+	}
 	for _, candidate := range p.Permissions {
 		if candidate == permission {
 			return true

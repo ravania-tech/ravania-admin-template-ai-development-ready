@@ -8,7 +8,10 @@ export function ListGroup({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface", className)}
+      className={cn(
+        "divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface",
+        className,
+      )}
       {...props}
     />
   );

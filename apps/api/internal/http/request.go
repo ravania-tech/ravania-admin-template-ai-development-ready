@@ -3,6 +3,7 @@ package httpx
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 
@@ -15,6 +16,9 @@ func DecodeJSON(r *http.Request, target any) error {
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
 		return err
+	}
+	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		return errors.New("request body must contain a single JSON value")
 	}
 	return nil
 }
@@ -34,6 +38,18 @@ func ListParams(r *http.Request) domain.ListParams {
 func BadRequest(w http.ResponseWriter, r *http.Request, err error) {
 	if err == nil {
 		err = errors.New("bad request")
+	}
+	var maxBytesError *http.MaxBytesError
+	if errors.As(err, &maxBytesError) {
+		WriteError(
+			w,
+			r,
+			http.StatusRequestEntityTooLarge,
+			"request_too_large",
+			"Request body is too large.",
+			nil,
+		)
+		return
 	}
 	WriteError(w, r, http.StatusBadRequest, "bad_request", "Request body is invalid.", map[string]string{"reason": err.Error()})
 }

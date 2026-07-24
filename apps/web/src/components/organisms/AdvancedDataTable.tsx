@@ -62,7 +62,9 @@ export function AdvancedDataTable<TData>({
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [globalFilter, setGlobalFilter] = useState("");
-  const [density, setDensity] = useState<"compact" | "comfortable">("comfortable");
+  const [density, setDensity] = useState<"compact" | "comfortable">(
+    "comfortable",
+  );
 
   const selectionColumn: ColumnDef<TData> = {
     id: "select",
@@ -75,7 +77,9 @@ export function AdvancedDataTable<TData>({
           table.getIsAllPageRowsSelected() ||
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(Boolean(value))}
+        onCheckedChange={(value) =>
+          table.toggleAllPageRowsSelected(Boolean(value))
+        }
       />
     ),
     cell: ({ row }) => (
@@ -102,7 +106,9 @@ export function AdvancedDataTable<TData>({
                 size="sm"
               />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">{rowActions(row.original)}</DropdownMenuContent>
+            <DropdownMenuContent align="end">
+              {rowActions(row.original)}
+            </DropdownMenuContent>
           </DropdownMenu>
         ),
       }
@@ -112,7 +118,11 @@ export function AdvancedDataTable<TData>({
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
-    columns: [selectionColumn, ...columns, ...(actionsColumn ? [actionsColumn] : [])],
+    columns: [
+      selectionColumn,
+      ...columns,
+      ...(actionsColumn ? [actionsColumn] : []),
+    ],
     state: {
       sorting,
       columnFilters,
@@ -190,7 +200,9 @@ export function AdvancedDataTable<TData>({
       </div>
       {Object.keys(rowSelection).length ? (
         <div className="border-b border-border bg-primary/5 px-4 py-3">
-          <Badge tone="primary">{Object.keys(rowSelection).length} selected</Badge>
+          <Badge tone="primary">
+            {Object.keys(rowSelection).length} selected
+          </Badge>
         </div>
       ) : null}
       <div className="overflow-x-auto">
@@ -200,7 +212,7 @@ export function AdvancedDataTable<TData>({
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th
-                    className="border-b border-border px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide"
+                    className="border-b border-border px-4 py-3 text-left text-xs font-semibold tracking-wide uppercase"
                     key={header.id}
                   >
                     {header.isPlaceholder ? null : (
@@ -213,7 +225,10 @@ export function AdvancedDataTable<TData>({
                         onClick={header.column.getToggleSortingHandler()}
                         type="button"
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                       </button>
                     )}
                   </th>
@@ -224,7 +239,10 @@ export function AdvancedDataTable<TData>({
           <tbody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <tr className="border-b border-border last:border-0" key={row.id}>
+                <tr
+                  className="border-b border-border last:border-0"
+                  key={row.id}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <td
                       className={cn(
@@ -233,7 +251,10 @@ export function AdvancedDataTable<TData>({
                       )}
                       key={cell.id}
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </td>
                   ))}
                 </tr>

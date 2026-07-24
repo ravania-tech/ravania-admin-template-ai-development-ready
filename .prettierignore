@@ -1,0 +1,17 @@
+node_modules/
+vendor/
+.next/
+out/
+bin/
+coverage.out
+*.test
+*.log
+.env
+.env.*
+.playwright-cli/
+playwright-report/
+test-results/
+tmp/
+.cache/
+infra/docker/data/
+docs/superpowers/

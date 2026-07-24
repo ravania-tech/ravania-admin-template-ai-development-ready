@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { IconButton } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
 import { navigationItems } from "@/config/navigation";
+import { useAuthSession } from "@/hooks/useAuthSession";
 import { cn } from "@/lib/utils";
 
 type SidebarProps = {
@@ -16,6 +17,8 @@ type SidebarProps = {
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const { can, demo } = useAuthSession();
+  const visibleItems = navigationItems.filter((item) => can(item.permission));
 
   return (
     <>
@@ -34,7 +37,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-5">
           <Link href="/dashboard" className="min-w-0" onClick={onClose}>
-            <span className="block truncate text-sm font-semibold uppercase tracking-wide text-primary">
+            <span className="block truncate text-sm font-semibold tracking-wide text-primary uppercase">
               {process.env.NEXT_PUBLIC_APP_NAME ?? "Admin Workspace"}
             </span>
             <span className="block text-xs text-muted-foreground">
@@ -49,7 +52,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           />
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
-          {navigationItems.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -82,6 +85,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Workspace services are available.
             </p>
+            {demo ? (
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Demo fixtures are active in this browser.
+              </p>
+            ) : null}
           </div>
         </div>
       </aside>

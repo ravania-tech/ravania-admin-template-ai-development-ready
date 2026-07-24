@@ -17,15 +17,16 @@ type User struct {
 }
 
 type Role struct {
-	ID          string     `json:"id"`
-	Name        string     `json:"name"`
-	DisplayName string     `json:"display_name"`
-	Description string     `json:"description,omitempty"`
-	IsSystem    bool       `json:"is_system"`
-	Status      string     `json:"status"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
-	DeletedAt   *time.Time `json:"deleted_at,omitempty"`
+	ID           string     `json:"id"`
+	Name         string     `json:"name"`
+	DisplayName  string     `json:"display_name"`
+	Description  string     `json:"description,omitempty"`
+	IsSystem     bool       `json:"is_system"`
+	IsAssignable bool       `json:"is_assignable"`
+	Status       string     `json:"status"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+	DeletedAt    *time.Time `json:"deleted_at,omitempty"`
 }
 
 type Permission struct {
@@ -44,6 +45,9 @@ type AppSetting struct {
 	Value       any        `json:"value"`
 	Description string     `json:"description,omitempty"`
 	IsPublic    bool       `json:"is_public"`
+	ValueType   string     `json:"value_type"`
+	IsSecret    bool       `json:"is_secret"`
+	Version     int        `json:"version"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	DeletedAt   *time.Time `json:"deleted_at,omitempty"`
@@ -52,12 +56,16 @@ type AppSetting struct {
 type AuditLog struct {
 	ID           string    `json:"id"`
 	ActorUserID  *string   `json:"actor_user_id,omitempty"`
+	ActorName    string    `json:"actor_name,omitempty"`
+	ActorEmail   string    `json:"actor_email,omitempty"`
 	Action       string    `json:"action"`
 	ResourceType string    `json:"resource_type"`
 	ResourceID   *string   `json:"resource_id,omitempty"`
 	Metadata     any       `json:"metadata,omitempty"`
 	IPAddress    string    `json:"ip_address,omitempty"`
 	UserAgent    string    `json:"user_agent,omitempty"`
+	ObjectLabel  string    `json:"object_label,omitempty"`
+	RequestID    string    `json:"request_id,omitempty"`
 	CreatedAt    time.Time `json:"created_at"`
 }
 
@@ -77,14 +85,39 @@ type File struct {
 }
 
 type RefreshToken struct {
-	ID        string
-	UserID    string
-	TokenHash string
-	ExpiresAt time.Time
-	RevokedAt *time.Time
-	IPAddress string
-	UserAgent string
-	CreatedAt time.Time
+	ID            string
+	UserID        string
+	TokenHash     string
+	ExpiresAt     time.Time
+	RevokedAt     *time.Time
+	LastUsedAt    *time.Time
+	RevokedReason string
+	IPAddress     string
+	UserAgent     string
+	CreatedAt     time.Time
+}
+
+type Session struct {
+	ID         string     `json:"id"`
+	IPAddress  string     `json:"ip_address,omitempty"`
+	UserAgent  string     `json:"user_agent,omitempty"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	CreatedAt  time.Time  `json:"created_at"`
+	Current    bool       `json:"current"`
+}
+
+type DashboardSummary struct {
+	ActiveUsers       int        `json:"active_users"`
+	AssignableRoles   int        `json:"assignable_roles"`
+	AuditEvents24H    int        `json:"audit_events_24h"`
+	Readiness         string     `json:"readiness"`
+	RecentAuditEvents []AuditLog `json:"recent_audit_events"`
+}
+
+type ProvisionedUser struct {
+	User              User   `json:"user"`
+	TemporaryPassword string `json:"temporary_password"`
 }
 
 type ListParams struct {

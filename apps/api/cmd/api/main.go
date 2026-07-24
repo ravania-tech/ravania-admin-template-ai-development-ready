@@ -44,12 +44,17 @@ func main() {
 		AccessTTL: cfg.JWTExpiresIn,
 	})
 	auth := service.NewAuthService(repo, hasher, tokens, service.NewRefreshTokenFactory())
-	handlers := handler.New(repo, auth, hasher)
+	handlers := handler.New(repo, auth, hasher, logger, repo)
 	router := server.NewRouter(cfg, logger, handlers, tokens)
 
+	addr := fmt.Sprintf(":%d", cfg.AppPort)
+	if cfg.AppHost != "" {
+		addr = fmt.Sprintf("%s:%d", cfg.AppHost, cfg.AppPort)
+	}
 	httpServer := &http.Server{
-		Addr:              fmt.Sprintf(":%d", cfg.AppPort),
+		Addr:              addr,
 		Handler:           router,
+		MaxHeaderBytes:    cfg.MaxHeaderBytes,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,

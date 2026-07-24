@@ -1,7 +1,13 @@
 "use client";
 
 import * as ToastPrimitive from "@radix-ui/react-toast";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -49,7 +55,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((item) => (
           <ToastPrimitive.Root
             className={cn(
-              "grid w-full gap-1 rounded-lg border bg-surface p-4 text-foreground shadow-soft data-[state=open]:animate-in data-[state=closed]:animate-out sm:max-w-sm",
+              "data-[state=open]:animate-in data-[state=closed]:animate-out grid w-full gap-1 rounded-lg border bg-surface p-4 text-foreground shadow-soft sm:max-w-sm",
               toneClasses[item.tone ?? "neutral"],
             )}
             duration={4500}
@@ -72,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : null}
           </ToastPrimitive.Root>
         ))}
-        <ToastPrimitive.Viewport className="fixed bottom-4 right-4 z-50 flex w-[calc(100%-2rem)] flex-col gap-2 sm:w-auto" />
+        <ToastPrimitive.Viewport className="fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] flex-col gap-2 sm:w-auto" />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   );

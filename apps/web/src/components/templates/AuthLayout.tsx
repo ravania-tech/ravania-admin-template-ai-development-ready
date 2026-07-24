@@ -19,7 +19,8 @@ const defaultHighlights = [
   },
   {
     label: "Role-aware workspace",
-    description: "Navigation and actions stay aligned with assigned permissions.",
+    description:
+      "Navigation and actions stay aligned with assigned permissions.",
   },
   {
     label: "Audit-ready activity",
@@ -44,7 +45,7 @@ export function AuthLayout({
             <div className="absolute inset-x-0 top-0 h-1 bg-accent" />
             <div className="flex items-start justify-between gap-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary-foreground/70">
+                <p className="text-xs font-semibold tracking-wide text-primary-foreground/70 uppercase">
                   Internal workspace
                 </p>
                 <h2 className="mt-3 text-2xl font-semibold">{appName}</h2>
@@ -94,10 +95,10 @@ export function AuthLayout({
         <section className="order-1 w-full rounded-lg border border-border bg-surface p-6 shadow-soft sm:p-8 lg:order-2">
           <div className="mb-8 flex items-start justify-between gap-6">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+              <p className="text-sm font-semibold tracking-wide text-primary uppercase">
                 {appName}
               </p>
-              <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-accent">
+              <p className="mt-5 text-xs font-semibold tracking-wide text-accent uppercase">
                 {eyebrow}
               </p>
               <h1 className="mt-2 text-2xl font-semibold text-foreground">

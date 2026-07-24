@@ -6,7 +6,10 @@ import { ResourceDetailTemplate } from "@/components/templates/ResourceDetailTem
 import { ResourceFormTemplate } from "@/components/templates/ResourceFormTemplate";
 import { SplitPanelTemplate } from "@/components/templates/SplitPanelTemplate";
 import { WizardPageTemplate } from "@/components/templates/WizardPageTemplate";
-import { ComponentExample, ShowcasePage } from "@/components/templates/design-system/Showcase";
+import {
+  ComponentExample,
+  ShowcasePage,
+} from "@/components/templates/design-system/Showcase";
 
 export function TemplatesCatalog() {
   return (
@@ -60,7 +63,11 @@ export function TemplatesCatalog() {
               </p>
             </WizardPageTemplate>
             <SplitPanelTemplate
-              sidebar={<p className="text-sm text-muted-foreground">Panel navigation</p>}
+              sidebar={
+                <p className="text-sm text-muted-foreground">
+                  Panel navigation
+                </p>
+              }
             >
               <div className="rounded-lg border border-border bg-surface p-4">
                 Split panel content
