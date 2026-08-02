@@ -17,19 +17,19 @@ import { ResourceState } from "@/components/molecules/ResourceState";
 import { MetricCard } from "@/components/organisms/MetricCard";
 import { useApiResource } from "@/hooks/useApiResource";
 import { useAuthSession } from "@/hooks/useAuthSession";
-import { getDashboardSummary } from "@/services/resources-service";
+import { getSystemOverviewSummary } from "@/services/resources-service";
 import type { AuditLog } from "@/types/api";
 
-export function DashboardTemplate() {
-  const { data, error, loading } = useApiResource(getDashboardSummary, []);
+export function SystemOverviewTemplate() {
+  const { data, error, loading } = useApiResource(getSystemOverviewSummary, []);
   const { can, demo } = useAuthSession();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        description="Monitor access, account activity, and workspace readiness."
+        description="Monitor access, account activity, and API readiness without mixing platform health into the product dashboard."
         eyebrow={demo ? "Demo workspace" : "Workspace"}
-        title="Dashboard"
+        title="System Overview"
       />
       <ResourceState error={error} loading={loading} />
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

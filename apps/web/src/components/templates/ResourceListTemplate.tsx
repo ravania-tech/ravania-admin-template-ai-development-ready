@@ -18,6 +18,17 @@ type ResourceListTemplateProps<TData extends object> = {
   emptyTitle?: string;
   emptyDescription?: string;
   mobileCard?: (item: TData) => ReactNode;
+  controlledSearch?: {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+  };
+  serverPagination?: {
+    page: number;
+    pageSize: number;
+    total: number;
+    onPageChange: (page: number) => void;
+  };
 };
 
 export function ResourceListTemplate<TData extends object>({
@@ -31,14 +42,17 @@ export function ResourceListTemplate<TData extends object>({
   emptyTitle,
   emptyDescription,
   mobileCard,
+  controlledSearch,
+  serverPagination,
 }: ResourceListTemplateProps<TData>) {
   const [search, setSearch] = useState("");
+  const activeSearch = controlledSearch?.value ?? search;
   const filteredData = useMemo(() => {
-    if (!search || !searchKeys.length) {
+    if (controlledSearch || !activeSearch || !searchKeys.length) {
       return data;
     }
 
-    const normalizedSearch = search.toLowerCase();
+    const normalizedSearch = activeSearch.toLowerCase();
     return data.filter((item) =>
       searchKeys.some((key) =>
         String(item[key] ?? "")
@@ -46,16 +60,18 @@ export function ResourceListTemplate<TData extends object>({
           .includes(normalizedSearch),
       ),
     );
-  }, [data, search, searchKeys]);
+  }, [activeSearch, controlledSearch, data, searchKeys]);
 
   return (
     <div className="space-y-6">
       <PageHeader action={action} description={description} title={title} />
       <FilterToolbar
         filters={filters}
-        onSearchChange={setSearch}
-        search={search}
-        searchPlaceholder={`Search ${title.toLowerCase()}`}
+        onSearchChange={controlledSearch?.onChange ?? setSearch}
+        search={activeSearch}
+        searchPlaceholder={
+          controlledSearch?.placeholder ?? `Search ${title.toLowerCase()}`
+        }
       />
       <DataTable
         columns={columns}
@@ -63,6 +79,7 @@ export function ResourceListTemplate<TData extends object>({
         emptyDescription={emptyDescription}
         emptyTitle={emptyTitle}
         mobileCard={mobileCard}
+        serverPagination={serverPagination}
       />
     </div>
   );

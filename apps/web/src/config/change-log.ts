@@ -1,5 +1,16 @@
 export const changeLog = [
   {
+    version: "0.3.0",
+    date: "2026-08-03",
+    title: "Reusable workflows and dashboard",
+    changes: [
+      "Typed fictional performance dashboard with URL filters, scenarios, and reconciled drill-downs.",
+      "Long-form authoring template with local draft recovery and unsaved-change protection.",
+      "Remote-capable search selection and server-paginated administration lists.",
+      "Canonical system overview API, embedded documentation, object-access seams, and stronger CI gates.",
+    ],
+  },
+  {
     version: "0.2.0",
     date: "2026-07-25",
     title: "Admin foundation upgrade",

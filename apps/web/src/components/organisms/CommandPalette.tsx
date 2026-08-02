@@ -14,16 +14,18 @@ import {
   DialogTrigger,
 } from "@/components/molecules/Dialog";
 import { SearchInput } from "@/components/molecules/SearchInput";
-import { navigationItems } from "@/config/navigation";
+import { navigationForAccess } from "@/config/navigation";
+import { useAuthSession } from "@/hooks/useAuthSession";
 
 export function CommandPalette() {
   const [query, setQuery] = useState("");
+  const { can } = useAuthSession();
   const items = useMemo(
     () =>
-      navigationItems.filter((item) =>
+      navigationForAccess(can).filter((item) =>
         item.label.toLowerCase().includes(query.toLowerCase()),
       ),
-    [query],
+    [can, query],
   );
 
   return (

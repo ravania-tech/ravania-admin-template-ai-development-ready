@@ -14,6 +14,8 @@ Add business modules without weakening the core project structure. Examples incl
 6. Register routes in `internal/server/router.go`.
 7. Add permissions with names such as `purchase_orders.read`.
 8. Add service and middleware tests.
+9. Add object-level authorization through `RequireObjectAccess` when a coarse
+   permission alone cannot protect individual records.
 
 ## Frontend Steps
 
@@ -22,6 +24,17 @@ Add business modules without weakening the core project structure. Examples incl
 3. Add feature-specific code under `src/features/<module>`.
 4. Reuse shared atoms, molecules, organisms, and templates.
 5. Add service calls under `src/services` or feature-local service files.
+6. Use server pagination for list screens and `SearchSelect` for remote option
+   sets.
+7. Use `ResourceAuthoringTemplate` and `useAuthoringDraft` when a form is long
+   enough that accidental navigation would cause meaningful work loss.
+
+## Dashboard Adapter
+
+Keep reusable presentation types under `src/features/dashboard`. Replace typed
+fixtures with a project-local adapter that returns the same dataset shape,
+preserves URL filter context, and guarantees that linked KPI values reconcile
+with drill-down row counts. Do not relabel fictional data as live data.
 
 ## Boundaries
 

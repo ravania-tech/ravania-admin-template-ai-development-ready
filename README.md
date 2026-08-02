@@ -68,7 +68,14 @@ go run ./cmd/api
 
 The API exposes `GET /health/live`, `GET /health/ready`, and versioned routes
 under `/api/v1`. When `API_DOCS_ENABLED=true`, OpenAPI is available at
-`/openapi.yaml` with an interactive reference at `/docs`.
+`/api/v1/openapi.yaml` with a self-contained interactive reference at
+`/api/v1/docs/`. `/openapi.yaml` and `/docs` remain compatibility aliases.
+
+The dashboard uses clearly labeled, typed fictional fixtures. It is enabled by
+default outside production and disabled by default in production; set
+`DASHBOARD_DEMO_ENABLED=true` only when a deployment intentionally exposes the
+preview. Platform health and IAM counts live separately at
+`/settings/system-overview`.
 
 ## Database
 
@@ -77,7 +84,7 @@ Create the database only after confirming the target PostgreSQL server and crede
 ```bash
 createdb admin_system
 cd apps/api
-go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$DATABASE_URL" up
+go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$DATABASE_URL" up
 ```
 
 Create the first admin after migrations:
@@ -98,6 +105,10 @@ npm run test:unit --workspace apps/web
 npm run format:check
 cd apps/api && go test ./...
 ```
+
+`make verify` runs the standard local gate. CI additionally runs production npm
+audit, PostgreSQL-backed IAM integration checks, the Go race detector, `go vet`,
+and `govulncheck`.
 
 ## Add A Module
 

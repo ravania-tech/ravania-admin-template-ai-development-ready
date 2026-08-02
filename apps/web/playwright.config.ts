@@ -15,6 +15,7 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${e2ePort}`,
     env: {
+      DASHBOARD_DEMO_ENABLED: "true",
       DESIGN_SYSTEM_ENABLED: "true",
     },
     url: baseURL,

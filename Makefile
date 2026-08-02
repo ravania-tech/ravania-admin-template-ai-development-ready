@@ -1,4 +1,4 @@
-.PHONY: install dev dev-web dev-api lint typecheck test api-test web-lint web-build migrate-status migrate-up migrate-down
+.PHONY: install dev dev-web dev-api lint typecheck test verify audit api-test api-race api-vet web-lint web-build migrate-status migrate-up migrate-down
 
 install:
 	npm install
@@ -21,8 +21,23 @@ typecheck:
 
 test: web-lint typecheck api-test
 
+verify: lint typecheck
+	npm run test:unit --workspace apps/web
+	npm run format:check
+	cd apps/api && go test ./...
+
+audit:
+	npm audit --omit=dev
+	cd apps/api && govulncheck ./...
+
 api-test:
 	cd apps/api && go test ./...
+
+api-race:
+	cd apps/api && go test -race ./...
+
+api-vet:
+	cd apps/api && go vet ./...
 
 web-lint:
 	npm run lint --workspace apps/web
@@ -31,10 +46,10 @@ web-build:
 	npm run build --workspace apps/web
 
 migrate-status:
-	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$$DATABASE_URL" status
+	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$$DATABASE_URL" status
 
 migrate-up:
-	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$$DATABASE_URL" up
+	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$$DATABASE_URL" up
 
 migrate-down:
-	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$$DATABASE_URL" down
+	cd apps/api && go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$$DATABASE_URL" down

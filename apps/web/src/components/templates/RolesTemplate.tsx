@@ -2,13 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { KeyRound, Plus, Save, Search } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
@@ -28,6 +22,7 @@ import { ResourceState } from "@/components/molecules/ResourceState";
 import { useToast } from "@/components/molecules/Toast";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { useServerResourceList } from "@/hooks/useServerResourceList";
 import {
   createRole,
   listPermissions,
@@ -40,41 +35,28 @@ import type { Permission, Role } from "@/types/api";
 export function RolesTemplate() {
   const { toast } = useToast();
   const { can } = useAuthSession();
-  const [roles, setRoles] = useState<Role[]>([]);
+  const roleList = useServerResourceList(listRoles, "name");
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [selected, setSelected] = useState<Role | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [permissionSearch, setPermissionSearch] = useState("");
   const [creating, setCreating] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [permissionsLoading, setPermissionsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    const [roleResult, permissionResult] = await Promise.all([
-      listRoles({ pageSize: 100, sort: "name" }),
-      listPermissions({ pageSize: 100, sort: "resource" }),
-    ]);
-    setRoles(roleResult.items);
-    setPermissions(permissionResult.items);
-  }, []);
-
   useEffect(() => {
     let active = true;
-    Promise.all([
-      listRoles({ pageSize: 100, sort: "name" }),
-      listPermissions({ pageSize: 100, sort: "resource" }),
-    ])
-      .then(([roleResult, permissionResult]) => {
+    listPermissions({ pageSize: 100, sort: "resource" })
+      .then((permissionResult) => {
         if (!active) return;
-        setRoles(roleResult.items);
         setPermissions(permissionResult.items);
       })
       .catch((value) => {
         if (active) setError(message(value));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setPermissionsLoading(false);
       });
     return () => {
       active = false;
@@ -129,7 +111,7 @@ export function RolesTemplate() {
         description: String(data.get("description")),
       });
       setCreating(false);
-      await load();
+      roleList.refresh();
       toast({ title: "Role created", tone: "success" });
     } catch (value) {
       setError(message(value));
@@ -192,7 +174,10 @@ export function RolesTemplate() {
 
   return (
     <div className="space-y-4">
-      <ResourceState error={error} loading={loading} />
+      <ResourceState
+        error={error || roleList.error}
+        loading={permissionsLoading || roleList.loading}
+      />
       <ResourceListTemplate
         action={
           can("roles.create") ? (
@@ -203,7 +188,12 @@ export function RolesTemplate() {
           ) : null
         }
         columns={columns}
-        data={roles}
+        controlledSearch={{
+          value: roleList.search,
+          onChange: roleList.setSearch,
+          placeholder: "Search roles",
+        }}
+        data={roleList.data.items}
         description="Define reusable access groups and their capabilities."
         mobileCard={(role) => (
           <div className="space-y-3">
@@ -222,7 +212,12 @@ export function RolesTemplate() {
             {action(role)}
           </div>
         )}
-        searchKeys={["name", "display_name", "description", "status"]}
+        serverPagination={{
+          page: roleList.page,
+          pageSize: roleList.pageSize,
+          total: roleList.data.total,
+          onPageChange: roleList.setPage,
+        }}
         title="Roles"
       />
       <Dialog onOpenChange={setCreating} open={creating}>

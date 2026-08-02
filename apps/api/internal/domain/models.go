@@ -107,7 +107,7 @@ type Session struct {
 	Current    bool       `json:"current"`
 }
 
-type DashboardSummary struct {
+type SystemOverviewSummary struct {
 	ActiveUsers       int        `json:"active_users"`
 	AssignableRoles   int        `json:"assignable_roles"`
 	AuditEvents24H    int        `json:"audit_events_24h"`

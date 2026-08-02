@@ -17,6 +17,7 @@ import {
 } from "@/components/molecules/DropdownMenu";
 import { useToast } from "@/components/molecules/Toast";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { clearAuthoringDraftsForUser } from "@/lib/authoring-draft";
 import { resetDemoFixtures } from "@/lib/demo-store";
 import { logout } from "@/services/auth-service";
 
@@ -37,6 +38,7 @@ export function UserMenu() {
     try {
       await logout();
     } finally {
+      if (user?.id) clearAuthoringDraftsForUser(window.localStorage, user.id);
       clearSession();
       router.replace("/login");
       router.refresh();

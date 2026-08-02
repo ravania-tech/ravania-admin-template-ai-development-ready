@@ -89,7 +89,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "-mx-6 mt-2 -mb-6 flex flex-col-reverse gap-2 border-t border-border bg-surface px-6 pt-4 pb-6 shadow-[0_-10px_18px_-18px_rgb(15_23_42_/_0.45)] sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

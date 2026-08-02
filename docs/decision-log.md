@@ -83,3 +83,19 @@
   production enablement still requires authentication and `ui_kit.read`.
 - Added a small in-product change log and OpenAPI contract to make upgrades
   discoverable for future projects.
+
+## 2026-08-03: Reusable Workflow And Dashboard Upgrade
+
+- Separated the fictional performance dashboard from the API-backed system
+  overview so downstream projects can replace business data independently.
+- Chose typed, domain-neutral dashboard fixtures with explicit demo disclosure,
+  URL-persisted filters, missing-data scenarios, and reconciled drill-downs.
+- Added reusable long-form authoring, seven-day user-scoped local recovery,
+  unsaved-navigation protection, and local/remote searchable selection.
+- Standardized permission-aware grouped navigation and 20-row server pagination
+  on the core administration collections.
+- Kept the existing dashboard API path as a deprecated compatibility alias while
+  making `/api/v1/system/overview` canonical.
+- Added object-authorization seams without assuming a tenant or ownership model.
+- Made API documentation self-contained and added OpenAPI validation, route
+  parity, database integration, race, vet, audit, and vulnerability CI gates.

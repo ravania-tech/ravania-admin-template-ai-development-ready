@@ -19,7 +19,7 @@ The web app uses Next.js App Router with TypeScript and Tailwind CSS. Components
 - Atoms: Button, Input, Label, Card, Badge.
 - Molecules: FormField, PageHeader.
 - Organisms: Sidebar, Topbar.
-- Templates: AdminShell, DashboardTemplate, ResourcePageTemplate.
+- Templates: AdminShell, ResourceAuthoringTemplate, ResourceListTemplate.
 
 Feature-specific UI belongs under `src/features/<feature>`. Shared API access belongs under `src/services`.
 
@@ -33,6 +33,12 @@ The browser talks to same-origin Next.js route handlers:
 Live and demo modes implement the same frontend resource-service contract. Demo
 fixtures are browser-local, resettable, and cannot be enabled in production.
 
+The product dashboard is a feature workspace under `src/features/dashboard`.
+Its typed fixture adapter preserves URL filters and drill-down reconciliation,
+and is disabled by default in production. The API-backed system overview is a
+separate administration page so projects can replace dashboard data without
+coupling it to platform health.
+
 ## Backend Architecture
 
 The API uses a layered Go structure:
@@ -41,10 +47,13 @@ The API uses a layered Go structure:
 - Services own application rules such as auth and session rotation.
 - Repositories own SQL and PostgreSQL persistence.
 - Middleware handles request ID, logging, recovery, CORS, authentication, and authorization.
+- Permission middleware supports both route-level keys and a generic per-object
+  authorizer seam for project ownership or tenancy policies.
 - Liveness does not depend on PostgreSQL; readiness performs a bounded database check.
 - Request bodies, headers, trusted proxy forwarding, and auth traffic are bounded by configuration.
 
-Routes are versioned under `/api/v1`.
+Routes are versioned under `/api/v1`. The embedded OpenAPI contract is validated
+and checked against registered routes in tests.
 
 ## Auth And RBAC
 

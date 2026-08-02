@@ -72,8 +72,8 @@ func (h *Handler) Readiness(w http.ResponseWriter, r *http.Request) {
 	}, nil)
 }
 
-func (h *Handler) DashboardSummary(w http.ResponseWriter, r *http.Request) {
-	item, err := h.repo.DashboardSummary(r.Context())
+func (h *Handler) SystemOverview(w http.ResponseWriter, r *http.Request) {
+	item, err := h.repo.SystemOverview(r.Context())
 	if err != nil {
 		writeRepositoryError(w, r, err)
 		return

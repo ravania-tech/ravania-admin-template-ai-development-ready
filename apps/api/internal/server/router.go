@@ -28,7 +28,11 @@ func NewRouter(cfg config.Config, logger *slog.Logger, handlers *handler.Handler
 	r.Get("/health/ready", handlers.Readiness)
 	if cfg.APIDocsEnabled {
 		r.Get("/openapi.yaml", apidocs.OpenAPI)
-		r.Get("/docs", apidocs.UI)
+		r.Get("/docs", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/api/v1/docs/", http.StatusTemporaryRedirect)
+		})
+		r.Get("/api/v1/openapi.yaml", apidocs.OpenAPI)
+		r.Mount("/api/v1/docs", apidocs.UI())
 	}
 
 	r.Route("/api/v1", func(r chi.Router) {
@@ -52,7 +56,11 @@ func NewRouter(cfg config.Config, logger *slog.Logger, handlers *handler.Handler
 
 			protected.With(
 				middleware.RequirePermission("dashboard.read"),
-			).Get("/dashboard", handlers.DashboardSummary)
+			).Get("/system/overview", handlers.SystemOverview)
+			// Compatibility alias for projects upgrading from template v0.2.x.
+			protected.With(
+				middleware.RequirePermission("dashboard.read"),
+			).Get("/dashboard", handlers.SystemOverview)
 
 			protected.Route("/users", func(users chi.Router) {
 				users.With(middleware.RequirePermission("users.read")).Get("/", handlers.ListUsers)

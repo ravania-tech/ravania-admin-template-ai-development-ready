@@ -6,7 +6,10 @@ import { X } from "lucide-react";
 
 import { IconButton } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
-import { navigationItems } from "@/config/navigation";
+import {
+  activeNavigationHref,
+  navigationGroupsForAccess,
+} from "@/config/navigation";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +21,11 @@ type SidebarProps = {
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { can, demo } = useAuthSession();
-  const visibleItems = navigationItems.filter((item) => can(item.permission));
+  const visibleGroups = navigationGroupsForAccess(can);
+  const activeHref = activeNavigationHref(
+    pathname,
+    visibleGroups.flatMap((group) => group.items),
+  );
 
   return (
     <>
@@ -51,28 +58,36 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             onClick={onClose}
           />
         </div>
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                className={cn(
-                  "flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-primary/8 hover:text-primary",
-                )}
-                href={item.href}
-                key={item.href}
-                onClick={onClose}
-              >
-                <Icon aria-hidden className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          {visibleGroups.map((group) => (
+            <div className="space-y-1" key={group.label ?? "primary"}>
+              {group.label ? (
+                <p className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {group.label}
+                </p>
+              ) : null}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeHref === item.href;
+                return (
+                  <Link
+                    className={cn(
+                      "flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-primary/8 hover:text-primary",
+                    )}
+                    href={item.href}
+                    key={item.href}
+                    onClick={onClose}
+                  >
+                    <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         <div className="border-t border-border p-4">
           <div className="rounded-lg border border-border bg-surface-muted p-4">

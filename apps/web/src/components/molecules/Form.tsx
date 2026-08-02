@@ -63,6 +63,7 @@ type ControlledFieldProps<
 > = Omit<ControllerProps<TFieldValues, TName>, "render"> & {
   label: string;
   description?: string;
+  required?: boolean;
   children: ControllerProps<TFieldValues, TName>["render"];
 };
 
@@ -72,6 +73,7 @@ export function ControlledFormField<
 >({
   label,
   description,
+  required = false,
   children,
   ...props
 }: ControlledFieldProps<TFieldValues, TName>) {
@@ -83,7 +85,17 @@ export function ControlledFormField<
       {...props}
       render={(renderProps) => (
         <FormItem>
-          <FormLabel>{label}</FormLabel>
+          <FormLabel>
+            {label}
+            {required ? (
+              <>
+                <span aria-hidden className="ml-1 text-danger">
+                  *
+                </span>
+                <span className="sr-only"> (required)</span>
+              </>
+            ) : null}
+          </FormLabel>
           {children(renderProps)}
           {description ? (
             <FormDescription>{description}</FormDescription>

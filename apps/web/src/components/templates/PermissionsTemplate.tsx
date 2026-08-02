@@ -5,7 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/atoms/Badge";
 import { ResourceState } from "@/components/molecules/ResourceState";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
-import { useApiResource } from "@/hooks/useApiResource";
+import { useServerResourceList } from "@/hooks/useServerResourceList";
 import { listPermissions } from "@/services/resources-service";
 import type { Permission } from "@/types/api";
 
@@ -25,16 +25,18 @@ const columns: ColumnDef<Permission>[] = [
 ];
 
 export function PermissionsTemplate() {
-  const { data, error, loading } = useApiResource(
-    () => listPermissions({ pageSize: 100, sort: "resource" }),
-    [],
-  );
+  const list = useServerResourceList(listPermissions, "resource");
   return (
     <div className="space-y-4">
-      <ResourceState error={error} loading={loading} />
+      <ResourceState error={list.error} loading={list.loading} />
       <ResourceListTemplate
         columns={columns}
-        data={data?.items ?? []}
+        controlledSearch={{
+          value: list.search,
+          onChange: list.setSearch,
+          placeholder: "Search permissions",
+        }}
+        data={list.data.items}
         description="Review the stable permission catalogue used by role policies."
         mobileCard={(permission) => (
           <div className="space-y-2">
@@ -47,7 +49,12 @@ export function PermissionsTemplate() {
             </p>
           </div>
         )}
-        searchKeys={["name", "resource", "action", "description"]}
+        serverPagination={{
+          page: list.page,
+          pageSize: list.pageSize,
+          total: list.data.total,
+          onPageChange: list.setPage,
+        }}
         title="Permissions"
       />
     </div>

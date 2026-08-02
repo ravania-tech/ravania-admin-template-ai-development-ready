@@ -901,8 +901,8 @@ func (r *PostgresRepository) RevokeUserSession(
 	return nil
 }
 
-func (r *PostgresRepository) DashboardSummary(ctx context.Context) (domain.DashboardSummary, error) {
-	var item domain.DashboardSummary
+func (r *PostgresRepository) SystemOverview(ctx context.Context) (domain.SystemOverviewSummary, error) {
+	var item domain.SystemOverviewSummary
 	if err := r.db.QueryRow(ctx, `
 		SELECT
 		  count(*) FILTER (WHERE deleted_at IS NULL AND status = 'active'),
@@ -910,7 +910,7 @@ func (r *PostgresRepository) DashboardSummary(ctx context.Context) (domain.Dashb
 		  (SELECT count(*) FROM audit_logs WHERE created_at >= now() - interval '24 hours')
 		FROM users
 	`).Scan(&item.ActiveUsers, &item.AssignableRoles, &item.AuditEvents24H); err != nil {
-		return domain.DashboardSummary{}, err
+		return domain.SystemOverviewSummary{}, err
 	}
 	item.Readiness = "ready"
 
@@ -924,7 +924,7 @@ func (r *PostgresRepository) DashboardSummary(ctx context.Context) (domain.Dashb
 		LIMIT 8
 	`)
 	if err != nil {
-		return domain.DashboardSummary{}, err
+		return domain.SystemOverviewSummary{}, err
 	}
 	defer rows.Close()
 	for rows.Next() {
@@ -945,7 +945,7 @@ func (r *PostgresRepository) DashboardSummary(ctx context.Context) (domain.Dashb
 			&event.RequestID,
 			&event.CreatedAt,
 		); err != nil {
-			return domain.DashboardSummary{}, err
+			return domain.SystemOverviewSummary{}, err
 		}
 		event.Metadata = decodeJSON(metadata)
 		item.RecentAuditEvents = append(item.RecentAuditEvents, event)

@@ -109,7 +109,7 @@ export type Session = {
   expires_at: string;
 };
 
-export type DashboardSummary = {
+export type SystemOverviewSummary = {
   active_users: number;
   assignable_roles: number;
   audit_events_24h: number;

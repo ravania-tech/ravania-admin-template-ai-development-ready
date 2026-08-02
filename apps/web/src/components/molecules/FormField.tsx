@@ -7,6 +7,7 @@ type FormFieldProps = {
   htmlFor: string;
   error?: string;
   hint?: string;
+  required?: boolean;
   children: ReactNode;
 };
 
@@ -15,11 +16,22 @@ export function FormField({
   htmlFor,
   error,
   hint,
+  required = false,
   children,
 }: FormFieldProps) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor}>
+        {label}
+        {required ? (
+          <>
+            <span aria-hidden className="ml-1 text-danger">
+              *
+            </span>
+            <span className="sr-only"> (required)</span>
+          </>
+        ) : null}
+      </Label>
       {children}
       {hint && !error ? (
         <p className="text-xs leading-5 text-muted-foreground">{hint}</p>

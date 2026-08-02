@@ -10,8 +10,8 @@ Use goose with SQL migrations:
 
 ```bash
 cd apps/api
-go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$DATABASE_URL" status
-go run github.com/pressly/goose/v3/cmd/goose@latest -dir migrations postgres "$DATABASE_URL" up
+go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$DATABASE_URL" status
+go run github.com/pressly/goose/v3/cmd/goose@v3.27.2 -dir migrations postgres "$DATABASE_URL" up
 ```
 
 ## Initial Database

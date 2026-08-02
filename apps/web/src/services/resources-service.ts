@@ -7,7 +7,7 @@ import { apiClient } from "@/services/api-client";
 import type {
   AppSetting,
   AuditLog,
-  DashboardSummary,
+  SystemOverviewSummary,
   ListResult,
   Permission,
   ProvisionedUser,
@@ -33,17 +33,26 @@ function listPath(path: string, options: ListOptions = {}) {
   return query ? `${path}?${query}` : path;
 }
 
-function demoList<T>(items: T[]): ListResult<T> {
+function demoList<T>(items: T[], options: ListOptions = {}): ListResult<T> {
+  const search = options.search?.trim().toLowerCase();
+  const filtered = search
+    ? items.filter((item) =>
+        JSON.stringify(item).toLowerCase().includes(search),
+      )
+    : items;
+  const page = Math.max(1, options.page ?? 1);
+  const pageSize = Math.max(1, options.pageSize ?? 20);
+  const start = (page - 1) * pageSize;
   return {
-    items,
-    total: items.length,
-    page: 1,
-    page_size: Math.max(items.length, 1),
+    items: filtered.slice(start, start + pageSize),
+    total: filtered.length,
+    page,
+    page_size: pageSize,
   };
 }
 
 export async function listUsers(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().users);
+  if (isBrowserDemoMode()) return demoList(readDemoFixtures().users, options);
   return apiClient<ListResult<User>>(listPath("/users", options));
 }
 
@@ -127,7 +136,7 @@ export async function replaceUserRoles(id: string, roleIds: string[]) {
 }
 
 export async function listRoles(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().roles);
+  if (isBrowserDemoMode()) return demoList(readDemoFixtures().roles, options);
   return apiClient<ListResult<Role>>(listPath("/roles", options));
 }
 
@@ -189,12 +198,14 @@ export async function replaceRolePermissions(
 }
 
 export async function listPermissions(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().permissions);
+  if (isBrowserDemoMode())
+    return demoList(readDemoFixtures().permissions, options);
   return apiClient<ListResult<Permission>>(listPath("/permissions", options));
 }
 
 export async function listSettings(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().settings);
+  if (isBrowserDemoMode())
+    return demoList(readDemoFixtures().settings, options);
   return apiClient<ListResult<AppSetting>>(listPath("/settings", options));
 }
 
@@ -240,13 +251,14 @@ export async function upsertSetting(input: {
 }
 
 export async function listAuditLogs(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().audit_logs);
+  if (isBrowserDemoMode())
+    return demoList(readDemoFixtures().audit_logs, options);
   return apiClient<ListResult<AuditLog>>(listPath("/audit-logs", options));
 }
 
-export async function getDashboardSummary() {
+export async function getSystemOverviewSummary() {
   if (!isBrowserDemoMode()) {
-    return apiClient<DashboardSummary>("/dashboard");
+    return apiClient<SystemOverviewSummary>("/system/overview");
   }
   const fixtures = readDemoFixtures();
   return {

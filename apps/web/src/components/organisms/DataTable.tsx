@@ -7,6 +7,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type PaginationState,
   type SortingState,
 } from "@tanstack/react-table";
 import {
@@ -30,7 +31,14 @@ type DataTableProps<TData> = {
   emptyDescription?: string;
   pageSize?: number;
   className?: string;
+  tableClassName?: string;
   mobileCard?: (item: TData) => ReactNode;
+  serverPagination?: {
+    page: number;
+    pageSize: number;
+    total: number;
+    onPageChange: (page: number) => void;
+  };
 };
 
 export function DataTable<TData>({
@@ -40,19 +48,41 @@ export function DataTable<TData>({
   emptyDescription = "Records will appear here when they are available.",
   pageSize = 8,
   className,
+  tableClassName,
   mobileCard,
+  serverPagination,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
+  const pagination: PaginationState = serverPagination
+    ? {
+        pageIndex: Math.max(0, serverPagination.page - 1),
+        pageSize: serverPagination.pageSize,
+      }
+    : { pageIndex: 0, pageSize };
   // TanStack Table intentionally exposes table methods from this hook.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     columns,
     data,
-    state: { sorting },
+    state: { sorting, ...(serverPagination ? { pagination } : {}) },
     initialState: {
       pagination: { pageIndex: 0, pageSize },
     },
     onSortingChange: setSorting,
+    onPaginationChange: serverPagination
+      ? (updater) => {
+          const next =
+            typeof updater === "function" ? updater(pagination) : updater;
+          serverPagination.onPageChange(next.pageIndex + 1);
+        }
+      : undefined,
+    manualPagination: Boolean(serverPagination),
+    pageCount: serverPagination
+      ? Math.max(
+          1,
+          Math.ceil(serverPagination.total / serverPagination.pageSize),
+        )
+      : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -74,7 +104,12 @@ export function DataTable<TData>({
         </div>
       ) : null}
       <div className={cn("overflow-x-auto", mobileCard && "hidden md:block")}>
-        <table className="w-full min-w-[760px] border-collapse text-sm">
+        <table
+          className={cn(
+            "w-full min-w-[760px] border-collapse text-sm",
+            tableClassName,
+          )}
+        >
           <thead className="bg-surface-muted text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -92,6 +127,7 @@ export function DataTable<TData>({
                     <th
                       className="border-b border-border px-4 py-3 text-left text-xs font-semibold tracking-wide uppercase"
                       key={header.id}
+                      scope="col"
                     >
                       {header.isPlaceholder ? null : sortable ? (
                         <button
@@ -149,8 +185,12 @@ export function DataTable<TData>({
       </div>
       <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          {table.getFilteredRowModel().rows.length} record
-          {table.getFilteredRowModel().rows.length === 1 ? "" : "s"}
+          {serverPagination?.total ?? table.getFilteredRowModel().rows.length}{" "}
+          record
+          {(serverPagination?.total ??
+            table.getFilteredRowModel().rows.length) === 1
+            ? ""
+            : "s"}
         </p>
         <div className="flex items-center gap-2">
           <IconButton

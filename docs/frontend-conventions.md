@@ -27,6 +27,8 @@
 - Use `DataTable` for list/table surfaces instead of hand-rolling table behavior.
 - Use `AdvancedDataTable` when a table needs selection, column visibility, density, bulk actions, row actions, or server-ready state.
 - Use `ResourceListTemplate`, `ResourceDetailTemplate`, and `ResourceFormTemplate` for standard admin pages.
+- Use `ResourceAuthoringTemplate` for long forms that need section navigation,
+  recovery, and persistent save/publish actions.
 - Add or update `/design-system/*` examples whenever a shared component is added or materially changed.
 
 ## Styling
@@ -74,13 +76,20 @@ apply.
   dense tables where horizontal scrolling would obscure primary actions.
 - Demo mutations must stay inside the versioned demo fixture store and expose a
   reset action.
+- Namespace local authoring drafts with `NEXT_PUBLIC_STORAGE_NAMESPACE`, user,
+  resource, mode, and entity. Drafts expire after seven days and are cleared on
+  logout; never store secrets or uploaded file bodies in them.
 
 ## Forms And Tables
 
 - Use `react-hook-form` and `zod` for forms that require validation.
 - Use `FormField`, `PasswordInput`, `Select`, `DatePicker`, and `DateRangePicker` for common inputs.
 - Use `Combobox`, `MultiSelect`, `TagInput`, `FileUpload`, `ImageUpload`, `OtpInput`, and `RichTextEditor` instead of one-off form controls.
+- Use `SearchSelect` for large or remotely searched option sets. Its remote
+  loader must honor `AbortSignal` and return paginated options.
 - Use `@tanstack/react-table` through `DataTable` or `AdvancedDataTable`.
+- Use controlled search and server pagination for administration collections;
+  the default page size is 20.
 - Keep empty, loading, and error states explicit with `EmptyState`, `LoadingState`, and `ErrorState`.
 
 ## Modals

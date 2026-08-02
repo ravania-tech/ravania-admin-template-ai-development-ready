@@ -5,7 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/atoms/Badge";
 import { ResourceState } from "@/components/molecules/ResourceState";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
-import { useApiResource } from "@/hooks/useApiResource";
+import { useServerResourceList } from "@/hooks/useServerResourceList";
 import { listAuditLogs } from "@/services/resources-service";
 import type { AuditLog } from "@/types/api";
 
@@ -52,18 +52,19 @@ const columns: ColumnDef<AuditLog>[] = [
 ];
 
 export function AuditLogsTemplate() {
-  const { data, error, loading } = useApiResource(
-    () => listAuditLogs({ pageSize: 100, sort: "-created_at" }),
-    [],
-  );
-  const events = data?.items ?? [];
+  const list = useServerResourceList(listAuditLogs, "-created_at");
 
   return (
     <div className="space-y-4">
-      <ResourceState error={error} loading={loading} />
+      <ResourceState error={list.error} loading={list.loading} />
       <ResourceListTemplate
         columns={columns}
-        data={events}
+        controlledSearch={{
+          value: list.search,
+          onChange: list.setSearch,
+          placeholder: "Search audit events",
+        }}
+        data={list.data.items}
         description="Inspect immutable security and administration events."
         mobileCard={(event) => (
           <div className="space-y-2">
@@ -80,14 +81,12 @@ export function AuditLogsTemplate() {
             </time>
           </div>
         )}
-        searchKeys={[
-          "actor_name",
-          "actor_email",
-          "action",
-          "resource_type",
-          "object_label",
-          "request_id",
-        ]}
+        serverPagination={{
+          page: list.page,
+          pageSize: list.pageSize,
+          total: list.data.total,
+          onPageChange: list.setPage,
+        }}
         title="Audit Logs"
       />
     </div>

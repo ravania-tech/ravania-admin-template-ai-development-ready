@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Generic Admin API
-  version: 0.2.0
+  version: 0.3.0
   description: Domain-neutral administration, IAM, settings, audit, and file metadata API.
 servers:
   - url: /api/v1
@@ -51,7 +51,13 @@ paths:
         "204": { description: Session revoked }
   /dashboard:
     get:
-      summary: Return the generic administration summary
+      deprecated: true
+      summary: Compatibility alias for the system overview
+      responses:
+        "200": { $ref: "#/components/responses/Success" }
+  /system/overview:
+    get:
+      summary: Return the generic administration system overview
       responses:
         "200": { $ref: "#/components/responses/Success" }
   /users:
@@ -61,6 +67,8 @@ paths:
         [
           { $ref: "#/components/parameters/Search" },
           { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
         ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
@@ -98,6 +106,13 @@ paths:
   /roles:
     get:
       summary: List roles
+      parameters:
+        [
+          { $ref: "#/components/parameters/Search" },
+          { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
     post:
@@ -129,11 +144,25 @@ paths:
   /permissions:
     get:
       summary: List permissions
+      parameters:
+        [
+          { $ref: "#/components/parameters/Search" },
+          { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
   /settings:
     get:
       summary: List typed settings
+      parameters:
+        [
+          { $ref: "#/components/parameters/Search" },
+          { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
     put:
@@ -143,11 +172,25 @@ paths:
   /audit-logs:
     get:
       summary: List audit events
+      parameters:
+        [
+          { $ref: "#/components/parameters/Search" },
+          { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
   /files:
     get:
       summary: List file metadata
+      parameters:
+        [
+          { $ref: "#/components/parameters/Search" },
+          { $ref: "#/components/parameters/Page" },
+          { $ref: "#/components/parameters/PageSize" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
       responses:
         "200": { $ref: "#/components/responses/Success" }
     post:
@@ -181,6 +224,14 @@ components:
       name: page
       in: query
       schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: page_size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Sort:
+      name: sort
+      in: query
+      schema: { type: string, maxLength: 80 }
     Search:
       name: search
       in: query

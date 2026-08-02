@@ -55,13 +55,28 @@ export function SheetHeader({
   return <div className={cn("space-y-1.5", className)} {...props} />;
 }
 
+export function SheetBody({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("min-h-0 flex-1 overflow-y-auto pr-1", className)}
+      {...props}
+    />
+  );
+}
+
 export function SheetFooter({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mt-auto flex justify-end gap-2", className)}
+      className={cn(
+        "-mx-6 mt-auto -mb-6 flex shrink-0 justify-end gap-2 border-t border-border bg-surface px-6 py-4 shadow-[0_-10px_18px_-18px_rgb(15_23_42_/_0.45)]",
+        className,
+      )}
       {...props}
     />
   );

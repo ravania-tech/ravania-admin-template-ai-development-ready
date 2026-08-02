@@ -4,7 +4,7 @@
 
 - Node.js 22.19 or newer (use `.nvmrc`).
 - npm 10 or newer.
-- Go 1.25.7 or newer.
+- Go 1.25.12 or newer.
 - PostgreSQL 16 or compatible.
 
 ## Install
@@ -46,12 +46,19 @@ cd apps/api && go test ./...
 ```
 
 Run `npm run format` before committing broad UI or documentation changes.
+Use `make verify` for the normal local gate and `make audit` when the security
+tools are installed.
 
 ## Demo Mode
 
 Set `DEMO_MODE=true` and `NEXT_PUBLIC_DEMO_MODE=true` only for local preview.
 The server validates that demo mode is off in production. The user menu resets
 the versioned browser fixtures.
+
+The performance dashboard fixture is a separate preview controlled by
+`DASHBOARD_DEMO_ENABLED`. It defaults on locally and off in production. Use the
+scenario selector to verify missing-target and partial-source states before
+connecting a project data adapter.
 
 ## First Admin
 

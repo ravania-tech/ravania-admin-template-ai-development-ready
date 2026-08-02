@@ -24,6 +24,7 @@ import { NumberInput } from "@/components/molecules/NumberInput";
 import { OtpInput } from "@/components/molecules/OtpInput";
 import { PhoneInput } from "@/components/molecules/PhoneInput";
 import { RadioCardGroup } from "@/components/molecules/RadioCardGroup";
+import { SearchSelect } from "@/components/molecules/SearchSelect";
 import {
   Select,
   SelectContent,
@@ -52,6 +53,7 @@ export function FormsCatalog() {
   const [radio, setRadio] = useState("secure");
   const [otp, setOtp] = useState("");
   const [number, setNumber] = useState(3);
+  const [searchSelection, setSearchSelection] = useState("viewer");
 
   return (
     <ShowcasePage
@@ -65,10 +67,11 @@ export function FormsCatalog() {
               htmlFor="input"
               label="Input"
               hint="Use helper text for clarity."
+              required
             >
-              <Input id="input" placeholder="Text input" />
+              <Input id="input" placeholder="Text input" required />
             </FormField>
-            <FormField htmlFor="textarea" label="Textarea">
+            <FormField htmlFor="textarea" label="Textarea (optional)">
               <Textarea id="textarea" placeholder="Long-form text" />
             </FormField>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -93,6 +96,15 @@ export function FormsCatalog() {
               </SelectContent>
             </Select>
             <Combobox options={options} value="viewer" />
+            <FormField htmlFor="search-select" label="Search select" required>
+              <SearchSelect
+                id="search-select"
+                onValueChange={setSearchSelection}
+                options={options}
+                required
+                value={searchSelection}
+              />
+            </FormField>
             <MultiSelect
               onValueChange={setMulti}
               options={options}

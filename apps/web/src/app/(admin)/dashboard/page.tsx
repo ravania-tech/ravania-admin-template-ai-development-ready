@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { DashboardTemplate } from "@/components/templates/DashboardTemplate";
+import { dashboardDemoEnabled } from "@/features/dashboard/dashboard-demo-policy";
+import { PerformanceDashboardWorkspace } from "@/features/dashboard/PerformanceDashboardWorkspace";
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
 export default function DashboardPage() {
-  return <DashboardTemplate />;
+  return (
+    <Suspense>
+      <PerformanceDashboardWorkspace
+        enabled={dashboardDemoEnabled()}
+        view="overview"
+      />
+    </Suspense>
+  );
 }

@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Check, Copy, Plus, Save, ShieldCheck, UserPlus } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
@@ -31,6 +31,7 @@ import { ResourceState } from "@/components/molecules/ResourceState";
 import { useToast } from "@/components/molecules/Toast";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { useServerResourceList } from "@/hooks/useServerResourceList";
 import {
   listRoles,
   listUserRoles,
@@ -44,7 +45,7 @@ import type { Role, User } from "@/types/api";
 export function UsersTemplate() {
   const { toast } = useToast();
   const { can } = useAuthSession();
-  const [users, setUsers] = useState<User[]>([]);
+  const userList = useServerResourceList(listUsers, "-created_at");
   const [roles, setRoles] = useState<Role[]>([]);
   const [selected, setSelected] = useState<User | null>(null);
   const [statusTarget, setStatusTarget] = useState<User | null>(null);
@@ -52,32 +53,15 @@ export function UsersTemplate() {
   const [newUserRoles, setNewUserRoles] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [rolesLoading, setRolesLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    const [userResult, roleResult] = await Promise.all([
-      listUsers({ pageSize: 100, sort: "-created_at" }),
-      listRoles({ pageSize: 100, sort: "name" }),
-    ]);
-    setUsers(userResult.items);
-    setRoles(
-      roleResult.items.filter(
-        (role) => role.is_assignable && role.status === "active",
-      ),
-    );
-  }, []);
-
   useEffect(() => {
     let active = true;
-    Promise.all([
-      listUsers({ pageSize: 100, sort: "-created_at" }),
-      listRoles({ pageSize: 100, sort: "name" }),
-    ])
-      .then(([userResult, roleResult]) => {
+    listRoles({ pageSize: 100, sort: "name" })
+      .then((roleResult) => {
         if (!active) return;
-        setUsers(userResult.items);
         setRoles(
           roleResult.items.filter(
             (role) => role.is_assignable && role.status === "active",
@@ -85,10 +69,11 @@ export function UsersTemplate() {
         );
       })
       .catch((value) => {
-        if (active) setError(message(value, "Unable to load users."));
+        if (active)
+          setError(message(value, "Unable to load assignable roles."));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setRolesLoading(false);
       });
     return () => {
       active = false;
@@ -126,7 +111,7 @@ export function UsersTemplate() {
       await updateUser(statusTarget.id, {
         status: statusTarget.status === "active" ? "inactive" : "active",
       });
-      await load();
+      userList.refresh();
       setStatusTarget(null);
       toast({ title: "User status updated", tone: "success" });
     } catch (value) {
@@ -150,7 +135,7 @@ export function UsersTemplate() {
       setCreating(false);
       setNewUserRoles([]);
       setTemporaryPassword(result.temporary_password);
-      await load();
+      userList.refresh();
       toast({ title: "User provisioned", tone: "success" });
     } catch (value) {
       setError(message(value, "Unable to provision user."));
@@ -220,7 +205,10 @@ export function UsersTemplate() {
 
   return (
     <div className="space-y-4">
-      <ResourceState error={error} loading={loading} />
+      <ResourceState
+        error={error || userList.error}
+        loading={rolesLoading || userList.loading}
+      />
       <ResourceListTemplate
         action={
           can("users.create") ? (
@@ -231,7 +219,12 @@ export function UsersTemplate() {
           ) : null
         }
         columns={columns}
-        data={users}
+        controlledSearch={{
+          value: userList.search,
+          onChange: userList.setSearch,
+          placeholder: "Search users",
+        }}
+        data={userList.data.items}
         description="Manage internal accounts, roles, and account status."
         mobileCard={(user) => (
           <div className="space-y-3">
@@ -249,7 +242,12 @@ export function UsersTemplate() {
             {rowActions(user)}
           </div>
         )}
-        searchKeys={["name", "email", "status"]}
+        serverPagination={{
+          page: userList.page,
+          pageSize: userList.pageSize,
+          total: userList.data.total,
+          onPageChange: userList.setPage,
+        }}
         title="Users"
       />
       <Dialog onOpenChange={setCreating} open={creating}>
