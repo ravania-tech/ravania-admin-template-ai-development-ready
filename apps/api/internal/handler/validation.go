@@ -8,16 +8,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"admin-system/apps/api/internal/domain"
 	httpx "admin-system/apps/api/internal/http"
 	"admin-system/apps/api/internal/repository"
 )
 
-type validationIssue struct {
-	Field   string `json:"field"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
-}
+type validationIssue = httpx.ValidationIssue
 
 type createUserRequest struct {
 	Email    string `json:"email"`
@@ -40,14 +38,7 @@ func validationError(
 	r *http.Request,
 	issues []validationIssue,
 ) {
-	httpx.WriteError(
-		w,
-		r,
-		http.StatusBadRequest,
-		"validation_error",
-		"Request validation failed.",
-		map[string]any{"issues": issues},
-	)
+	httpx.WriteValidationError(w, r, issues)
 }
 
 func listParams(
@@ -94,6 +85,28 @@ func listParams(
 					fmt.Sprintf("Sort field %q is not supported.", sortField),
 				),
 			)
+		}
+	}
+	return params, issues
+}
+
+func userListParams(r *http.Request) (domain.ListParams, []validationIssue) {
+	params, issues := listParams(
+		r,
+		sortSet("created_at", "email", "name", "status", "last_login_at"),
+	)
+	query := r.URL.Query()
+	params.Status = strings.TrimSpace(query.Get("status"))
+	params.RoleID = strings.TrimSpace(query.Get("role_id"))
+	if params.Status != "" && !allowed(params.Status, "active", "inactive", "suspended") {
+		issues = append(
+			issues,
+			issue("status", "unsupported", "Status must be active, inactive, or suspended."),
+		)
+	}
+	if params.RoleID != "" {
+		if _, err := uuid.Parse(params.RoleID); err != nil {
+			issues = append(issues, issue("role_id", "invalid", "Role ID must be a valid UUID."))
 		}
 	}
 	return params, issues

@@ -1,5 +1,16 @@
 export const changeLog = [
   {
+    version: "0.4.0",
+    date: "2026-08-21",
+    title: "Generic admin interaction foundation",
+    changes: [
+      "Actionable structured errors with validation summaries, retry guidance, and copyable request references.",
+      "URL-backed server lists with allowlisted sorting, page-size controls, responsive filters, and accurate row ranges.",
+      "Adaptive remote selection, exact decimal inputs, and timezone-aware business date and timestamp helpers.",
+      "Server-provided display settings and visible demo, preview, or staging deployment context.",
+    ],
+  },
+  {
     version: "0.3.0",
     date: "2026-08-03",
     title: "Reusable workflows and dashboard",

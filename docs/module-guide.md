@@ -28,6 +28,13 @@ Add business modules without weakening the core project structure. Examples incl
    sets.
 7. Use `ResourceAuthoringTemplate` and `useAuthoringDraft` when a form is long
    enough that accidental navigation would cause meaningful work loss.
+8. Keep list search, page, page size, allowlisted sort, and applied filters in
+   the shared URL query-state contract so browser history and deep links work.
+9. Feed structured API errors into the shared error presenter and form summary;
+   preserve request IDs and retry metadata instead of reducing failures to a
+   plain string.
+10. Use the shared exact-decimal and date-time helpers when a field must survive
+    values beyond JavaScript safe precision or explicit timezone conversion.
 
 ## Dashboard Adapter
 
@@ -41,4 +48,6 @@ with drill-down row counts. Do not relabel fictional data as live data.
 - Do not put domain business logic in generic core components.
 - Do not rename core folders for one module.
 - Do not add credentials or tenant-specific constants.
+- Do not duplicate locale, timezone, pagination, or error-mapping policy inside
+  a feature when the shared foundation already owns it.
 - Update docs when module patterns introduce new conventions.

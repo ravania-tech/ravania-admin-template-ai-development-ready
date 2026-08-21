@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((item) => (
           <ToastPrimitive.Root
             className={cn(
-              "data-[state=open]:animate-in data-[state=closed]:animate-out grid w-full gap-1 rounded-lg border bg-surface p-4 text-foreground shadow-soft sm:max-w-sm",
+              "data-[state=open]:animate-in data-[state=closed]:animate-out relative grid w-full gap-1 rounded-lg border bg-surface p-4 pr-10 text-foreground shadow-soft sm:max-w-sm",
               toneClasses[item.tone ?? "neutral"],
             )}
             duration={4500}
@@ -76,6 +77,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {item.description}
               </ToastPrimitive.Description>
             ) : null}
+            <ToastPrimitive.Close
+              aria-label="Dismiss notification"
+              className="absolute top-2 right-2 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <X aria-hidden className="h-4 w-4" />
+            </ToastPrimitive.Close>
           </ToastPrimitive.Root>
         ))}
         <ToastPrimitive.Viewport className="fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] flex-col gap-2 sm:w-auto" />

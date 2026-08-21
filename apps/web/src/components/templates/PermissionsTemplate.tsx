@@ -19,16 +19,24 @@ const columns: ColumnDef<Permission>[] = [
   { accessorKey: "action", header: "Action" },
   {
     accessorKey: "description",
+    enableSorting: false,
     header: "Description",
     cell: ({ row }) => row.original.description || "—",
   },
 ];
 
 export function PermissionsTemplate() {
-  const list = useServerResourceList(listPermissions, "resource");
+  const list = useServerResourceList(listPermissions, {
+    initialSort: "resource",
+    allowedSorts: ["created_at", "name", "resource", "action"],
+  });
   return (
     <div className="space-y-4">
-      <ResourceState error={list.error} loading={list.loading} />
+      <ResourceState
+        error={list.error}
+        loading={list.loading}
+        onRetry={list.refresh}
+      />
       <ResourceListTemplate
         columns={columns}
         controlledSearch={{
@@ -54,6 +62,11 @@ export function PermissionsTemplate() {
           pageSize: list.pageSize,
           total: list.data.total,
           onPageChange: list.setPage,
+          onPageSizeChange: list.setPageSize,
+        }}
+        serverSorting={{
+          sorting: list.sorting,
+          onSortingChange: list.setSorting,
         }}
         title="Permissions"
       />

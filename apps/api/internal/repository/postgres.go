@@ -134,19 +134,8 @@ func (r *PostgresRepository) FindUserByID(ctx context.Context, id string) (domai
 
 func (r *PostgresRepository) ListUsers(ctx context.Context, params domain.ListParams) (domain.ListResult[domain.User], error) {
 	params = normalizeListParams(params)
-	pattern := searchPattern(params.Search)
-	rows, err := r.db.Query(ctx, fmt.Sprintf(`
-		SELECT id::text, email, name, '' AS password_hash, status, last_login_at, created_at, updated_at, deleted_at,
-		       count(*) OVER() AS total
-		FROM users
-		WHERE deleted_at IS NULL
-		  AND ($1 = '%%' OR lower(email) LIKE $1 OR lower(name) LIKE $1)
-		ORDER BY %s
-		LIMIT $2 OFFSET $3
-	`, orderBy(params.Sort, map[string]string{
-		"created_at": "created_at", "email": "email", "name": "name",
-		"status": "status", "last_login_at": "last_login_at",
-	}, "created_at DESC")), pattern, params.Limit(), params.Offset())
+	query, args := listUsersQuery(params)
+	rows, err := r.db.Query(ctx, query, args...)
 	if err != nil {
 		return domain.ListResult[domain.User]{}, err
 	}
@@ -162,6 +151,29 @@ func (r *PostgresRepository) ListUsers(ctx context.Context, params domain.ListPa
 		items = append(items, user)
 	}
 	return domain.ListResult[domain.User]{Items: items, Total: total, Page: params.Page, Size: params.Limit()}, rows.Err()
+}
+
+func listUsersQuery(params domain.ListParams) (string, []any) {
+	query := fmt.Sprintf(`
+		SELECT u.id::text, u.email, u.name, '' AS password_hash, u.status, u.last_login_at, u.created_at, u.updated_at, u.deleted_at,
+		       count(*) OVER() AS total
+		FROM users u
+		WHERE u.deleted_at IS NULL
+		  AND ($1 = '%%' OR lower(u.email) LIKE $1 OR lower(u.name) LIKE $1)
+		  AND ($2 = '' OR u.status = $2)
+		  AND ($3 = '' OR EXISTS (
+		    SELECT 1 FROM user_roles ur
+		    WHERE ur.user_id = u.id AND ur.role_id = NULLIF($3, '')::uuid
+		  ))
+		ORDER BY %s
+		LIMIT $4 OFFSET $5
+	`, orderBy(params.Sort, map[string]string{
+		"created_at": "u.created_at", "email": "u.email", "name": "u.name",
+		"status": "u.status", "last_login_at": "u.last_login_at",
+	}, "u.created_at DESC"))
+	return query, []any{
+		searchPattern(params.Search), params.Status, params.RoleID, params.Limit(), params.Offset(),
+	}
 }
 
 func (r *PostgresRepository) CreateUser(ctx context.Context, input CreateUserInput) (domain.User, error) {

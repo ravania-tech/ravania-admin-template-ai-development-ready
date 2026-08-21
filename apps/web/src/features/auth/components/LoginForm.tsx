@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
-import { Alert } from "@/components/molecules/Alert";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 import { FormField } from "@/components/molecules/FormField";
 import { PasswordInput } from "@/components/molecules/PasswordInput";
 import { useAuthSession } from "@/hooks/useAuthSession";
@@ -17,19 +17,23 @@ export function LoginForm() {
   const { saveSession } = useAuthSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    await authenticate();
+  }
+
+  async function authenticate() {
+    setError(null);
     setSubmitting(true);
     try {
       const result = await login(email, password);
       saveSession(result);
       router.push("/dashboard");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Sign in failed.");
+      setError(caught);
     } finally {
       setSubmitting(false);
     }
@@ -58,7 +62,12 @@ export function LoginForm() {
           value={password}
         />
       </FormField>
-      {error ? <Alert tone="danger">{error}</Alert> : null}
+      <FormErrorFeedback
+        error={error}
+        fieldId={(field) => field}
+        onRetry={() => void authenticate()}
+        title="Sign in failed"
+      />
       <Button className="w-full" loading={submitting} type="submit">
         <LogIn aria-hidden className="h-4 w-4" />
         Sign in

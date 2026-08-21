@@ -39,6 +39,12 @@ and is disabled by default in production. The API-backed system overview is a
 separate administration page so projects can replace dashboard data without
 coupling it to platform health.
 
+Shared list screens keep search, pagination, page size, allowlisted sorting, and
+advanced filters in URL query state. Reusable error presentation consumes the
+API's machine-readable error details while retaining retry and request-ID
+actions. Display locale, timezone, and deployment mode enter through the server
+layout so client components do not read deployment configuration independently.
+
 ## Backend Architecture
 
 The API uses a layered Go structure:
@@ -54,6 +60,11 @@ The API uses a layered Go structure:
 
 Routes are versioned under `/api/v1`. The embedded OpenAPI contract is validated
 and checked against registered routes in tests.
+
+Error responses use one backward-compatible envelope with a stable code,
+user-facing message, request ID, and optional typed validation or retry details.
+Internal diagnostics remain in structured server logs and are never copied into
+public responses.
 
 ## Auth And RBAC
 

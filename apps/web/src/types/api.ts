@@ -4,6 +4,19 @@ export type ApiError = {
   details?: unknown;
 };
 
+export type ApiValidationIssue = {
+  field: string;
+  code: string;
+  message: string;
+};
+
+export type ApiErrorDetails = {
+  issues?: ApiValidationIssue[];
+  retryable?: boolean;
+  retry_after_seconds?: number;
+  [key: string]: unknown;
+};
+
 export type ApiSuccess<T> = {
   data: T;
   meta?: Record<string, unknown>;

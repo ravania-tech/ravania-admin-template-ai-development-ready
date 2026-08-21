@@ -21,6 +21,7 @@ export type ListOptions = {
   pageSize?: number;
   search?: string;
   sort?: string;
+  filters?: Record<string, string | undefined>;
 };
 
 function listPath(path: string, options: ListOptions = {}) {
@@ -29,17 +30,30 @@ function listPath(path: string, options: ListOptions = {}) {
   if (options.pageSize) params.set("page_size", String(options.pageSize));
   if (options.search) params.set("search", options.search);
   if (options.sort) params.set("sort", options.sort);
+  for (const [key, value] of Object.entries(options.filters ?? {})) {
+    if (value) params.set(key, value);
+  }
   const query = params.toString();
   return query ? `${path}?${query}` : path;
 }
 
-function demoList<T>(items: T[], options: ListOptions = {}): ListResult<T> {
+export function demoList<T>(
+  items: T[],
+  options: ListOptions = {},
+): ListResult<T> {
   const search = options.search?.trim().toLowerCase();
-  const filtered = search
+  let filtered = search
     ? items.filter((item) =>
         JSON.stringify(item).toLowerCase().includes(search),
       )
     : items;
+  for (const [key, value] of Object.entries(options.filters ?? {})) {
+    if (value)
+      filtered = filtered.filter(
+        (item) => String((item as Record<string, unknown>)[key]) === value,
+      );
+  }
+  filtered = sortDemoItems(filtered, options.sort);
   const page = Math.max(1, options.page ?? 1);
   const pageSize = Math.max(1, options.pageSize ?? 20);
   const start = (page - 1) * pageSize;
@@ -51,9 +65,58 @@ function demoList<T>(items: T[], options: ListOptions = {}): ListResult<T> {
   };
 }
 
+export function sortDemoItems<T>(items: T[], sort?: string) {
+  if (!sort) return [...items];
+  const descending = sort.startsWith("-");
+  const field = descending ? sort.slice(1) : sort;
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((left, right) => {
+      const first = (left.item as Record<string, unknown>)[field];
+      const second = (right.item as Record<string, unknown>)[field];
+      const comparison = compareDemoScalar(first, second);
+      return comparison === 0
+        ? left.index - right.index
+        : comparison * (descending ? -1 : 1);
+    })
+    .map(({ item }) => item);
+}
+
+function compareDemoScalar(left: unknown, right: unknown) {
+  if (left == null && right == null) return 0;
+  if (left == null) return 1;
+  if (right == null) return -1;
+  if (typeof left === "number" && typeof right === "number")
+    return left - right;
+  if (typeof left === "boolean" && typeof right === "boolean")
+    return Number(left) - Number(right);
+  return String(left).localeCompare(String(right), "en", {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
 export async function listUsers(options?: ListOptions) {
-  if (isBrowserDemoMode()) return demoList(readDemoFixtures().users, options);
+  if (isBrowserDemoMode()) {
+    const fixtures = readDemoFixtures();
+    const users = filterDemoUsers(fixtures.users, fixtures.user_roles, options);
+    return demoList(users, {
+      ...options,
+      filters: { ...options?.filters, role_id: undefined },
+    });
+  }
   return apiClient<ListResult<User>>(listPath("/users", options));
+}
+
+export function filterDemoUsers<T extends { id: string }>(
+  users: T[],
+  userRoles: Record<string, string[]>,
+  options?: ListOptions,
+) {
+  const roleID = options?.filters?.role_id;
+  return roleID
+    ? users.filter((user) => (userRoles[user.id] ?? []).includes(roleID))
+    : users;
 }
 
 export async function provisionUser(input: {

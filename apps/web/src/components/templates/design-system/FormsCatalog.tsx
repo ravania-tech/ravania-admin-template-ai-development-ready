@@ -34,6 +34,9 @@ import {
 } from "@/components/molecules/Select";
 import { TagInput } from "@/components/molecules/TagInput";
 import { TimePicker } from "@/components/molecules/TimePicker";
+import { BusinessDateInput } from "@/components/molecules/BusinessDateInput";
+import { DateTimeInput } from "@/components/molecules/DateTimeInput";
+import { ExactDecimalInput } from "@/components/molecules/ExactDecimalInput";
 import { RichTextEditor } from "@/components/organisms/RichTextEditor";
 import {
   ComponentExample,
@@ -54,6 +57,8 @@ export function FormsCatalog() {
   const [otp, setOtp] = useState("");
   const [number, setNumber] = useState(3);
   const [searchSelection, setSearchSelection] = useState("viewer");
+  const [remoteSelection, setRemoteSelection] = useState("record-42");
+  const [invalidDecimalSubmitted, setInvalidDecimalSubmitted] = useState(false);
 
   return (
     <ShowcasePage
@@ -114,6 +119,49 @@ export function FormsCatalog() {
           </div>
         </ComponentExample>
 
+        <ComponentExample title="Adaptive and remote selection">
+          <div className="grid max-w-xs gap-4">
+            <Select defaultValue="long">
+              <SelectTrigger aria-label="Long label example">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="long">
+                  A deliberately long option label that remains usable on narrow
+                  viewports
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <SearchSelect
+              ariaLabel="Remote record"
+              loadOptions={async (query, page, signal) => {
+                await new Promise((resolve, reject) => {
+                  const timer = window.setTimeout(resolve, 80);
+                  signal.addEventListener("abort", () => {
+                    window.clearTimeout(timer);
+                    reject(new DOMException("Aborted", "AbortError"));
+                  });
+                });
+                return {
+                  items: [
+                    {
+                      value: `record-${page}`,
+                      label: `Remote result ${page}${query ? ` for ${query}` : ""}`,
+                    },
+                  ],
+                  hasMore: page < 2,
+                };
+              }}
+              onValueChange={setRemoteSelection}
+              selectedOption={{
+                value: "record-42",
+                label: "Hydrated selected record with a long descriptive label",
+              }}
+              value={remoteSelection}
+            />
+          </div>
+        </ComponentExample>
+
         <ComponentExample title="Date, time, number, OTP">
           <div className="grid gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -125,6 +173,43 @@ export function FormsCatalog() {
               <NumberInput onValueChange={setNumber} value={number} />
             </div>
             <OtpInput onValueChange={setOtp} value={otp} />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <BusinessDateInput
+                aria-label="Business date"
+                defaultValue="2026-08-21"
+              />
+              <DateTimeInput
+                aria-label="Date and time"
+                defaultValue="2026-08-21T09:00:00Z"
+                name="catalog_timestamp"
+              />
+              <ExactDecimalInput
+                aria-label="Exact decimal"
+                defaultValue="1234567890.125"
+                name="catalog_decimal"
+              />
+            </div>
+            <form
+              className="grid max-w-xs gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setInvalidDecimalSubmitted(true);
+              }}
+            >
+              <ExactDecimalInput
+                aria-label="Initially invalid exact decimal"
+                defaultValue="12.345"
+                maximumFractionDigits={2}
+                name="catalog_invalid_decimal"
+                required
+              />
+              <Button type="submit" variant="secondary">
+                Submit invalid decimal example
+              </Button>
+              {invalidDecimalSubmitted ? (
+                <p>Invalid decimal form submitted</p>
+              ) : null}
+            </form>
           </div>
         </ComponentExample>
 

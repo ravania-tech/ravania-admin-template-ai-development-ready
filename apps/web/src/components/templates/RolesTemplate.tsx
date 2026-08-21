@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/molecules/Dialog";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 import { ResourceState } from "@/components/molecules/ResourceState";
 import { useToast } from "@/components/molecules/Toast";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
@@ -35,7 +36,10 @@ import type { Permission, Role } from "@/types/api";
 export function RolesTemplate() {
   const { toast } = useToast();
   const { can } = useAuthSession();
-  const roleList = useServerResourceList(listRoles, "name");
+  const roleList = useServerResourceList(listRoles, {
+    initialSort: "name",
+    allowedSorts: ["created_at", "display_name", "name", "status"],
+  });
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [selected, setSelected] = useState<Role | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
@@ -43,7 +47,8 @@ export function RolesTemplate() {
   const [creating, setCreating] = useState(false);
   const [permissionsLoading, setPermissionsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [formError, setFormError] = useState<unknown>(null);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +58,7 @@ export function RolesTemplate() {
         setPermissions(permissionResult.items);
       })
       .catch((value) => {
-        if (active) setError(message(value));
+        if (active) setLoadError(value);
       })
       .finally(() => {
         if (active) setPermissionsLoading(false);
@@ -75,26 +80,28 @@ export function RolesTemplate() {
   }, [permissionSearch, permissions]);
 
   async function openPermissions(role: Role) {
-    setError("");
+    setLoadError(null);
+    setFormError(null);
     try {
       setSelectedPermissions(
         (await listRolePermissions(role.id)).map((permission) => permission.id),
       );
       setSelected(role);
     } catch (value) {
-      setError(message(value));
+      setLoadError(value);
     }
   }
 
   async function savePermissions() {
     if (!selected) return;
     setSaving(true);
+    setFormError(null);
     try {
       await replaceRolePermissions(selected.id, selectedPermissions);
       setSelected(null);
       toast({ title: "Role permissions updated", tone: "success" });
     } catch (value) {
-      setError(message(value));
+      setFormError(value);
     } finally {
       setSaving(false);
     }
@@ -103,6 +110,7 @@ export function RolesTemplate() {
   async function submitRole(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
+    setFormError(null);
     const data = new FormData(event.currentTarget);
     try {
       await createRole({
@@ -114,7 +122,7 @@ export function RolesTemplate() {
       roleList.refresh();
       toast({ title: "Role created", tone: "success" });
     } catch (value) {
-      setError(message(value));
+      setFormError(value);
     } finally {
       setSaving(false);
     }
@@ -158,6 +166,7 @@ export function RolesTemplate() {
     },
     {
       id: "type",
+      enableSorting: false,
       header: "Type",
       cell: ({ row }) => (
         <Badge tone={row.original.is_system ? "info" : "neutral"}>
@@ -167,6 +176,7 @@ export function RolesTemplate() {
     },
     {
       id: "actions",
+      enableSorting: false,
       header: "Actions",
       cell: ({ row }) => action(row.original),
     },
@@ -175,13 +185,18 @@ export function RolesTemplate() {
   return (
     <div className="space-y-4">
       <ResourceState
-        error={error || roleList.error}
+        error={loadError || roleList.error}
         loading={permissionsLoading || roleList.loading}
       />
       <ResourceListTemplate
         action={
           can("roles.create") ? (
-            <Button onClick={() => setCreating(true)}>
+            <Button
+              onClick={() => {
+                setFormError(null);
+                setCreating(true);
+              }}
+            >
               <Plus aria-hidden className="h-4 w-4" />
               New role
             </Button>
@@ -217,10 +232,21 @@ export function RolesTemplate() {
           pageSize: roleList.pageSize,
           total: roleList.data.total,
           onPageChange: roleList.setPage,
+          onPageSizeChange: roleList.setPageSize,
+        }}
+        serverSorting={{
+          sorting: roleList.sorting,
+          onSortingChange: roleList.setSorting,
         }}
         title="Roles"
       />
-      <Dialog onOpenChange={setCreating} open={creating}>
+      <Dialog
+        onOpenChange={(open) => {
+          setCreating(open);
+          setFormError(null);
+        }}
+        open={creating}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>New role</DialogTitle>
@@ -229,6 +255,16 @@ export function RolesTemplate() {
             </DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={submitRole}>
+            <FormErrorFeedback
+              error={formError}
+              fieldId={(field) =>
+                ({
+                  description: "role-description",
+                  display_name: "role-name",
+                  name: "role-key",
+                })[field] ?? field
+              }
+            />
             <Field id="role-key" label="Key">
               <Input
                 id="role-key"
@@ -254,7 +290,10 @@ export function RolesTemplate() {
         </DialogContent>
       </Dialog>
       <Dialog
-        onOpenChange={(open) => !open && setSelected(null)}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+          setFormError(null);
+        }}
         open={selected != null}
       >
         <DialogContent scrollable size="xl">
@@ -264,6 +303,12 @@ export function RolesTemplate() {
               Choose permissions for {selected?.display_name}.
             </DialogDescription>
           </DialogHeader>
+          <FormErrorFeedback
+            error={formError}
+            fieldId={(field) =>
+              field === "permission_ids" ? "role-permission-search" : field
+            }
+          />
           <div className="relative">
             <Search
               aria-hidden
@@ -272,6 +317,7 @@ export function RolesTemplate() {
             <Input
               aria-label="Search permissions"
               className="pl-9"
+              id="role-permission-search"
               onChange={(event) => setPermissionSearch(event.target.value)}
               placeholder="Search permissions"
               value={permissionSearch}
@@ -335,8 +381,4 @@ function Field({
       {children}
     </div>
   );
-}
-
-function message(value: unknown) {
-  return value instanceof Error ? value.message : "Unable to complete request.";
 }

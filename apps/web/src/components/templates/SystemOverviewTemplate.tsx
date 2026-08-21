@@ -19,6 +19,7 @@ import { useApiResource } from "@/hooks/useApiResource";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { getSystemOverviewSummary } from "@/services/resources-service";
 import type { AuditLog } from "@/types/api";
+import { DisplayDateTime } from "@/components/molecules/DisplayDateTime";
 
 export function SystemOverviewTemplate() {
   const { data, error, loading } = useApiResource(getSystemOverviewSummary, []);
@@ -125,16 +126,9 @@ function ActivityRow({ event }: { event: AuditLog }) {
       <div className="flex shrink-0 items-center gap-2">
         <Badge tone="neutral">{event.resource_type}</Badge>
         <time className="text-xs text-muted-foreground">
-          {formatDate(event.created_at)}
+          <DisplayDateTime value={event.created_at} />
         </time>
       </div>
     </div>
   );
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }

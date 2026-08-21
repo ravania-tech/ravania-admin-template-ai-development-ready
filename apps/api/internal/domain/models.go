@@ -125,6 +125,8 @@ type ListParams struct {
 	PageSize int
 	Search   string
 	Sort     string
+	Status   string
+	RoleID   string
 }
 
 func (p ListParams) Limit() int {

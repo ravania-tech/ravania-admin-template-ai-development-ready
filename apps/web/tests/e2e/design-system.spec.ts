@@ -107,6 +107,48 @@ test("overlay catalog interactions are operable", async ({ page }) => {
   await page.getByRole("button", { name: "Close dialog" }).click();
 });
 
+test("adaptive selections stay usable on narrow viewports", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/design-system/forms");
+  await expect(
+    page.locator('input[aria-label="Select option"][required]'),
+  ).toHaveAttribute("type", "text");
+  await page.getByRole("combobox", { name: "Remote record" }).click();
+  await expect(
+    page.getByText("Hydrated selected record with a long descriptive label"),
+  ).toBeVisible();
+  const popover = page.locator("[data-radix-popper-content-wrapper]").last();
+  const box = await popover.boundingBox();
+  expect(box).not.toBeNull();
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+});
+
+test("validation summaries focus their target fields", async ({ page }) => {
+  await page.goto("/design-system/feedback");
+  await page
+    .getByRole("button", { name: "Enter a valid email address." })
+    .click();
+  await expect(page.locator("#catalog-email")).toBeFocused();
+});
+
+test("invalid exact decimals block untouched form submission", async ({
+  page,
+}) => {
+  await page.goto("/design-system/forms");
+  const input = page.getByLabel("Initially invalid exact decimal");
+  expect(
+    await input.evaluate(
+      (element) => !(element as HTMLInputElement).validity.valid,
+    ),
+  ).toBe(true);
+  await page
+    .getByRole("button", { name: "Submit invalid decimal example" })
+    .click();
+  await expect(page.getByText("Invalid decimal form submitted")).toHaveCount(0);
+});
+
 test("design system overview has no critical accessibility violations", async ({
   page,
 }) => {

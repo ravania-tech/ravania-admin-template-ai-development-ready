@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 import { Badge } from "@/components/atoms/Badge";
 import { ResourceState } from "@/components/molecules/ResourceState";
+import { DisplayDateTime } from "@/components/molecules/DisplayDateTime";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
 import { useServerResourceList } from "@/hooks/useServerResourceList";
 import { listAuditLogs } from "@/services/resources-service";
@@ -12,6 +13,7 @@ import type { AuditLog } from "@/types/api";
 const columns: ColumnDef<AuditLog>[] = [
   {
     id: "actor",
+    enableSorting: false,
     header: "Actor",
     cell: ({ row }) => (
       <div>
@@ -24,7 +26,7 @@ const columns: ColumnDef<AuditLog>[] = [
   },
   { accessorKey: "action", header: "Action" },
   {
-    id: "resource",
+    accessorKey: "resource_type",
     header: "Resource",
     cell: ({ row }) => (
       <div>
@@ -37,6 +39,7 @@ const columns: ColumnDef<AuditLog>[] = [
   },
   {
     accessorKey: "request_id",
+    enableSorting: false,
     header: "Request",
     cell: ({ row }) => (
       <span className="font-mono text-xs">
@@ -47,16 +50,25 @@ const columns: ColumnDef<AuditLog>[] = [
   {
     accessorKey: "created_at",
     header: "Time",
-    cell: ({ row }) => formatDate(row.original.created_at),
+    cell: ({ row }) => (
+      <DisplayDateTime seconds value={row.original.created_at} />
+    ),
   },
 ];
 
 export function AuditLogsTemplate() {
-  const list = useServerResourceList(listAuditLogs, "-created_at");
+  const list = useServerResourceList(listAuditLogs, {
+    initialSort: "-created_at",
+    allowedSorts: ["action", "created_at", "resource_type"],
+  });
 
   return (
     <div className="space-y-4">
-      <ResourceState error={list.error} loading={list.loading} />
+      <ResourceState
+        error={list.error}
+        loading={list.loading}
+        onRetry={list.refresh}
+      />
       <ResourceListTemplate
         columns={columns}
         controlledSearch={{
@@ -77,7 +89,7 @@ export function AuditLogsTemplate() {
               {event.object_label || event.resource_id || "No object"}
             </p>
             <time className="text-xs text-muted-foreground">
-              {formatDate(event.created_at)}
+              <DisplayDateTime seconds value={event.created_at} />
             </time>
           </div>
         )}
@@ -86,16 +98,14 @@ export function AuditLogsTemplate() {
           pageSize: list.pageSize,
           total: list.data.total,
           onPageChange: list.setPage,
+          onPageSizeChange: list.setPageSize,
+        }}
+        serverSorting={{
+          sorting: list.sorting,
+          onSortingChange: list.setSorting,
         }}
         title="Audit Logs"
       />
     </div>
   );
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }

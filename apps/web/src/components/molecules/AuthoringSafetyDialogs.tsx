@@ -18,6 +18,7 @@ import {
   ConfirmDialogHeader,
   ConfirmDialogTitle,
 } from "@/components/molecules/ConfirmDialog";
+import { DisplayDateTime } from "@/components/molecules/DisplayDateTime";
 
 export function DraftRecoveryBanner({
   savedAt,
@@ -38,12 +39,13 @@ export function DraftRecoveryBanner({
             {stale ? "Saved draft uses an older version" : "Unsaved work found"}
           </AlertTitle>
           <AlertDescription>
-            {stale
-              ? "The server record changed after this local draft was saved, so it cannot be restored safely."
-              : `Saved locally ${new Intl.DateTimeFormat("en", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(new Date(savedAt))}.`}
+            {stale ? (
+              "The server record changed after this local draft was saved, so it cannot be restored safely."
+            ) : (
+              <>
+                Saved locally <DisplayDateTime value={new Date(savedAt)} />.
+              </>
+            )}
           </AlertDescription>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">

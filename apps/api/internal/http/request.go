@@ -51,5 +51,7 @@ func BadRequest(w http.ResponseWriter, r *http.Request, err error) {
 		)
 		return
 	}
-	WriteError(w, r, http.StatusBadRequest, "bad_request", "Request body is invalid.", map[string]string{"reason": err.Error()})
+	WriteValidationError(w, r, []ValidationIssue{{
+		Field: "request", Code: "invalid", Message: "Request body must contain valid JSON matching the expected fields.",
+	}})
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronsUpDown, LoaderCircle, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button";
 import {
@@ -17,6 +17,11 @@ import {
   PopoverTrigger,
 } from "@/components/molecules/Popover";
 import { cn } from "@/lib/utils";
+import {
+  selectionContentClassName,
+  selectionOptionTextClassName,
+  selectionTriggerClassName,
+} from "@/components/molecules/selection-layout";
 
 export type SearchSelectOption = {
   label: string;
@@ -40,6 +45,8 @@ export type SearchSelectProps = {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  selectedOption?: SearchSelectOption | null;
+  onOptionChange?: (option: SearchSelectOption | null) => void;
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -51,6 +58,7 @@ export type SearchSelectProps = {
   debounceMs?: number;
   id?: string;
   ariaDescribedBy?: string;
+  ariaLabel?: string;
 };
 
 export function SearchSelect({
@@ -59,6 +67,8 @@ export function SearchSelect({
   value,
   defaultValue,
   onValueChange,
+  selectedOption,
+  onOptionChange,
   placeholder = "Select option",
   searchPlaceholder = "Search options",
   emptyText = "No option found.",
@@ -70,6 +80,7 @@ export function SearchSelect({
   debounceMs = 250,
   id,
   ariaDescribedBy,
+  ariaLabel,
 }: SearchSelectProps) {
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
@@ -81,6 +92,8 @@ export function SearchSelect({
   const [loadError, setLoadError] = useState("");
   const requestID = useRef(0);
   const activeController = useRef<AbortController | null>(null);
+  const generatedId = useId();
+  const triggerId = id ?? generatedId;
 
   useEffect(() => {
     if (!open || !loadOptions) return;
@@ -122,10 +135,10 @@ export function SearchSelect({
   const effectiveValue = value ?? internalValue;
   const selected = useMemo(
     () =>
-      [...options, ...remoteOptions].find(
-        (option) => option.value === effectiveValue,
-      ),
-    [effectiveValue, options, remoteOptions],
+      [selectedOption, ...options, ...remoteOptions]
+        .filter((option): option is SearchSelectOption => Boolean(option))
+        .find((option) => option.value === effectiveValue),
+    [effectiveValue, options, remoteOptions, selectedOption],
   );
 
   async function loadNextPage() {
@@ -160,6 +173,13 @@ export function SearchSelect({
   function select(nextValue: string) {
     setInternalValue(nextValue);
     onValueChange?.(nextValue);
+    onOptionChange?.(
+      nextValue
+        ? (displayedOptions.find((option) => option.value === nextValue) ??
+            selectedOption ??
+            null)
+        : null,
+    );
     setOpen(false);
   }
 
@@ -175,12 +195,17 @@ export function SearchSelect({
         <PopoverTrigger asChild>
           <Button
             aria-describedby={ariaDescribedBy}
+            aria-label={ariaLabel}
             aria-expanded={open}
             aria-haspopup="listbox"
             aria-required={required}
-            className={cn("w-full justify-between font-normal", className)}
+            className={cn(
+              "w-full justify-between font-normal",
+              selectionTriggerClassName,
+              className,
+            )}
             disabled={disabled}
-            id={id}
+            id={triggerId}
             role="combobox"
             variant="outline"
           >
@@ -188,7 +213,13 @@ export function SearchSelect({
             <ChevronsUpDown aria-hidden className="h-4 w-4 opacity-60" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+        <PopoverContent
+          className={cn(
+            "w-[var(--radix-popover-trigger-width)] p-0",
+            selectionContentClassName,
+          )}
+          collisionPadding={16}
+        >
           <Command shouldFilter={!loadOptions}>
             <CommandInput
               onValueChange={setQuery}
@@ -232,10 +263,12 @@ export function SearchSelect({
                         : "opacity-0",
                     )}
                   />
-                  <span className="min-w-0">
-                    <span className="block truncate">{option.label}</span>
+                  <span className={selectionOptionTextClassName}>
+                    <span className="block break-words whitespace-normal">
+                      {option.label}
+                    </span>
                     {option.description ? (
-                      <span className="block truncate text-xs text-muted-foreground">
+                      <span className="block text-xs break-words whitespace-normal text-muted-foreground">
                         {option.description}
                       </span>
                     ) : null}
@@ -267,11 +300,19 @@ export function SearchSelect({
           </Command>
         </PopoverContent>
       </Popover>
-      {name ? (
+      {name || required ? (
         <input
+          aria-label={ariaLabel ?? placeholder}
+          className="sr-only"
           name={name}
+          onChange={() => undefined}
+          onInvalid={(event) => {
+            event.preventDefault();
+            document.getElementById(triggerId)?.focus();
+          }}
           required={required}
-          type="hidden"
+          tabIndex={-1}
+          type="text"
           value={effectiveValue}
         />
       ) : null}

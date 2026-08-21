@@ -9,6 +9,7 @@ import {
   useReactTable,
   type ColumnDef,
   type ColumnFiltersState,
+  type PaginationState,
   type RowSelectionState,
   type SortingState,
   type VisibilityState,
@@ -29,6 +30,18 @@ import {
 } from "@/components/molecules/DropdownMenu";
 import { EmptyState } from "@/components/molecules/EmptyState";
 import { SearchInput } from "@/components/molecules/SearchInput";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/molecules/Select";
+import {
+  queryToSorting,
+  sortingToQuery,
+  STANDARD_PAGE_SIZE_OPTIONS,
+} from "@/lib/table-query";
 import { cn } from "@/lib/utils";
 
 export type TableRequestState = {
@@ -47,6 +60,9 @@ type AdvancedDataTableProps<TData> = {
   toolbarActions?: ReactNode;
   rowActions?: (row: TData) => ReactNode;
   pageSize?: number;
+  pageSizeOptions?: readonly number[];
+  requestState?: TableRequestState;
+  onRequestStateChange?: (state: TableRequestState) => void;
 };
 
 export function AdvancedDataTable<TData>({
@@ -55,16 +71,35 @@ export function AdvancedDataTable<TData>({
   title = "Records",
   toolbarActions,
   rowActions,
-  pageSize = 8,
+  pageSize = 20,
+  pageSizeOptions = STANDARD_PAGE_SIZE_OPTIONS,
+  requestState,
+  onRequestStateChange,
 }: AdvancedDataTableProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [localSorting, setLocalSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [globalFilter, setGlobalFilter] = useState("");
+  const [localGlobalFilter, setLocalGlobalFilter] = useState("");
+  const [localPagination, setLocalPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize,
+  });
   const [density, setDensity] = useState<"compact" | "comfortable">(
     "comfortable",
   );
+  const sorting = requestState
+    ? queryToSorting(requestState.sort)
+    : localSorting;
+  const globalFilter = requestState?.search ?? localGlobalFilter;
+  const pagination = requestState
+    ? {
+        pageIndex: Math.max(0, requestState.page - 1),
+        pageSize: requestState.pageSize,
+      }
+    : localPagination;
+  const updateRequest = (patch: Partial<TableRequestState>) =>
+    requestState && onRequestStateChange?.({ ...requestState, ...patch });
 
   const selectionColumn: ColumnDef<TData> = {
     id: "select",
@@ -129,19 +164,55 @@ export function AdvancedDataTable<TData>({
       columnVisibility,
       rowSelection,
       globalFilter,
+      pagination,
     },
-    initialState: { pagination: { pageIndex: 0, pageSize } },
+    manualPagination: Boolean(requestState),
+    manualSorting: Boolean(requestState),
+    manualFiltering: Boolean(requestState),
+    pageCount: requestState
+      ? Math.max(
+          1,
+          Math.ceil((requestState.total ?? 0) / requestState.pageSize),
+        )
+      : undefined,
+    enableMultiSort: false,
     enableRowSelection: true,
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      const next = (
+        typeof updater === "function" ? updater(sorting) : updater
+      ).slice(0, 1);
+      if (requestState) updateRequest({ sort: sortingToQuery(next), page: 1 });
+      else setLocalSorting(next);
+    },
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
-    onGlobalFilterChange: setGlobalFilter,
+    onGlobalFilterChange: (updater) => {
+      const next =
+        typeof updater === "function" ? updater(globalFilter) : updater;
+      if (requestState) updateRequest({ search: next, page: 1 });
+      else setLocalGlobalFilter(next);
+    },
+    onPaginationChange: (updater) => {
+      const next =
+        typeof updater === "function" ? updater(pagination) : updater;
+      if (requestState)
+        updateRequest({
+          page: next.pageSize === pagination.pageSize ? next.pageIndex + 1 : 1,
+          pageSize: next.pageSize,
+        });
+      else setLocalPagination(next);
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+  const total = requestState?.total ?? table.getFilteredRowModel().rows.length;
+  const visibleRows = table.getRowModel().rows.length;
+  const firstRow =
+    total && visibleRows ? pagination.pageIndex * pagination.pageSize + 1 : 0;
+  const lastRow = firstRow ? Math.min(total, firstRow + visibleRows - 1) : 0;
 
   return (
     <Card className="overflow-hidden">
@@ -149,14 +220,13 @@ export function AdvancedDataTable<TData>({
         <div>
           <p className="text-sm font-semibold text-foreground">{title}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {table.getFilteredRowModel().rows.length} visible,{" "}
-            {Object.keys(rowSelection).length} selected
+            {visibleRows} visible, {Object.keys(rowSelection).length} selected
           </p>
         </div>
         <SearchInput
           className="xl:ml-auto xl:w-80"
-          onChange={(event) => setGlobalFilter(event.target.value)}
-          onClear={() => setGlobalFilter("")}
+          onChange={(event) => table.setGlobalFilter(event.target.value)}
+          onClear={() => table.setGlobalFilter("")}
           value={globalFilter}
         />
         <DropdownMenu>
@@ -212,6 +282,15 @@ export function AdvancedDataTable<TData>({
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th
+                    aria-sort={
+                      header.column.getIsSorted() === "asc"
+                        ? "ascending"
+                        : header.column.getIsSorted() === "desc"
+                          ? "descending"
+                          : header.column.getCanSort()
+                            ? "none"
+                            : undefined
+                    }
                     className="border-b border-border px-4 py-3 text-left text-xs font-semibold tracking-wide uppercase"
                     key={header.id}
                   >
@@ -273,11 +352,27 @@ export function AdvancedDataTable<TData>({
         </table>
       </div>
       <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {table.getPageCount() || 1}
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          Showing {firstRow}-{lastRow} of {total} records
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            onValueChange={(value) => table.setPageSize(Number(value))}
+            value={String(pagination.pageSize)}
+          >
+            <SelectTrigger aria-label="Rows per page" className="h-8 w-20">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[...new Set([...pageSizeOptions, pagination.pageSize])]
+                .sort((a, b) => a - b)
+                .map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {value}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
           <Button
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}

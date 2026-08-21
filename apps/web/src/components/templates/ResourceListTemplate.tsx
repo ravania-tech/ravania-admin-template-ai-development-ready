@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 
 import { PageHeader } from "@/components/molecules/PageHeader";
 import { DataTable } from "@/components/organisms/DataTable";
@@ -15,6 +15,10 @@ type ResourceListTemplateProps<TData extends object> = {
   data: TData[];
   searchKeys?: Array<keyof TData>;
   filters?: ReactNode;
+  filterToolbarProps?: Omit<
+    ComponentProps<typeof FilterToolbar>,
+    "search" | "searchPlaceholder" | "onSearchChange" | "filters"
+  >;
   emptyTitle?: string;
   emptyDescription?: string;
   mobileCard?: (item: TData) => ReactNode;
@@ -28,6 +32,11 @@ type ResourceListTemplateProps<TData extends object> = {
     pageSize: number;
     total: number;
     onPageChange: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
+  };
+  serverSorting?: {
+    sorting: SortingState;
+    onSortingChange: (sorting: SortingState) => void;
   };
 };
 
@@ -39,11 +48,13 @@ export function ResourceListTemplate<TData extends object>({
   data,
   searchKeys = [],
   filters,
+  filterToolbarProps,
   emptyTitle,
   emptyDescription,
   mobileCard,
   controlledSearch,
   serverPagination,
+  serverSorting,
 }: ResourceListTemplateProps<TData>) {
   const [search, setSearch] = useState("");
   const activeSearch = controlledSearch?.value ?? search;
@@ -66,6 +77,7 @@ export function ResourceListTemplate<TData extends object>({
     <div className="space-y-6">
       <PageHeader action={action} description={description} title={title} />
       <FilterToolbar
+        {...filterToolbarProps}
         filters={filters}
         onSearchChange={controlledSearch?.onChange ?? setSearch}
         search={activeSearch}
@@ -80,6 +92,7 @@ export function ResourceListTemplate<TData extends object>({
         emptyTitle={emptyTitle}
         mobileCard={mobileCard}
         serverPagination={serverPagination}
+        serverSorting={serverSorting}
       />
     </div>
   );

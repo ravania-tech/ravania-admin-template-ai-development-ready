@@ -114,3 +114,23 @@
 - Kept explorer and reviewer roles read-only. Local implementation runs in the
   workspace sandbox; external writes, non-local migrations, Git publishing,
   deployment, and sandbox bypass remain outside the default workflow.
+
+## 2026-08-21: Generic Admin Interaction Foundation
+
+- Adopted only domain-neutral interaction patterns from the fulfillment
+  reference: actionable structured errors, server-driven list state, responsive
+  advanced filters, adaptive selection controls, and exact value/date helpers.
+- Kept the API error envelope backward compatible while adding typed validation
+  issues, retryability, retry delay, and request-ID support. Public responses do
+  not expose internal Go errors.
+- Standardized list query state around search, page, page size, one allowlisted
+  sort, and optional resource filters. User status and role filters use the
+  existing schema, so this upgrade requires no migration.
+- Chose server-provided `DISPLAY_LOCALE`, `DISPLAY_TIMEZONE`, and
+  `DEPLOYMENT_MODE` settings instead of importing fulfillment-specific
+  organization preferences. Demo, preview, and staging deployments are visibly
+  labeled.
+- Preserved the same-origin BFF and HttpOnly session boundary, generic resource
+  contracts, and existing module structure. Fulfillment workflows, branding,
+  trial lifecycle automation, and currency/UOM master-data dependencies remain
+  excluded.

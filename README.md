@@ -58,6 +58,12 @@ For a backend-free preview, set both `DEMO_MODE=true` and
 `NODE_ENV=production`. Demo fixtures live in browser storage and can be reset
 from the user menu.
 
+Set `DISPLAY_LOCALE` and `DISPLAY_TIMEZONE` to keep dates and values consistent
+across server and client rendering. `DEPLOYMENT_MODE` accepts `development`,
+`demo`, `preview`, `staging`, or `production`; non-production shared
+environments display a visible banner so preview data is not mistaken for live
+production data.
+
 API:
 
 ```bash
@@ -102,6 +108,7 @@ The bootstrap command prompts for a password and only works while the `users` ta
 npm run lint --workspace apps/web
 npm run typecheck --workspace apps/web
 npm run test:unit --workspace apps/web
+npm run build --workspace apps/web
 npm run format:check
 cd apps/api && go test ./...
 ```
@@ -109,6 +116,11 @@ cd apps/api && go test ./...
 `make verify` runs the standard local gate. CI additionally runs production npm
 audit, PostgreSQL-backed IAM integration checks, the Go race detector, `go vet`,
 and `govulncheck`.
+
+The reusable admin foundation includes structured API errors with request IDs,
+server-driven list state, responsive advanced filters, adaptive remote selects,
+and exact decimal/date-time helpers. New modules should compose these shared
+contracts instead of introducing page-specific alternatives.
 
 ## Ravania Codex Development Team
 

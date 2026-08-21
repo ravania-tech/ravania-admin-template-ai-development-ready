@@ -1,7 +1,9 @@
 package middleware
 
 import (
+	"math"
 	"net/http"
+	"strconv"
 	"sync"
 	"time"
 
@@ -35,14 +37,20 @@ func (l *RateLimiter) Limit(next http.Handler) http.Handler {
 		if key == "" {
 			key = parseRemoteIP(r.RemoteAddr).String()
 		}
-		if !l.allow(key, time.Now()) {
+		allowed, retryAfter := l.allowWithRetry(key, time.Now())
+		if !allowed {
+			seconds := int(math.Ceil(retryAfter.Seconds()))
+			if seconds < 1 {
+				seconds = 1
+			}
+			w.Header().Set("Retry-After", strconv.Itoa(seconds))
 			httpx.WriteError(
 				w,
 				r,
 				http.StatusTooManyRequests,
 				"rate_limited",
-				"Too many requests. Try again later.",
-				nil,
+				"Too many requests. Wait a moment, then try again.",
+				httpx.ErrorDetails{Retryable: true, RetryAfterSeconds: seconds},
 			)
 			return
 		}
@@ -51,11 +59,16 @@ func (l *RateLimiter) Limit(next http.Handler) http.Handler {
 }
 
 func (l *RateLimiter) allow(key string, now time.Time) bool {
+	allowed, _ := l.allowWithRetry(key, now)
+	return allowed
+}
+
+func (l *RateLimiter) allowWithRetry(key string, now time.Time) (bool, time.Duration) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
 	client := l.clients[key]
-	if client.resetAt.IsZero() || now.After(client.resetAt) {
+	if client.resetAt.IsZero() || !now.Before(client.resetAt) {
 		client = rateLimitClient{resetAt: now.Add(l.window)}
 	}
 	client.count++
@@ -68,5 +81,5 @@ func (l *RateLimiter) allow(key string, now time.Time) bool {
 		}
 	}
 
-	return client.count <= l.limit
+	return client.count <= l.limit, client.resetAt.Sub(now)
 }

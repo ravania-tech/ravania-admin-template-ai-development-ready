@@ -4,6 +4,8 @@ import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/atoms/Button";
 import { Skeleton } from "@/components/atoms/Skeleton";
+import { Input } from "@/components/atoms/Input";
+import { Label } from "@/components/atoms/Label";
 import {
   Alert,
   AlertDescription,
@@ -24,6 +26,8 @@ import {
 import { EmptyState } from "@/components/molecules/EmptyState";
 import { ErrorState } from "@/components/molecules/ErrorState";
 import { LoadingState } from "@/components/molecules/LoadingState";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
+import { ApiClientError } from "@/services/api-client";
 import { useToast } from "@/components/molecules/Toast";
 import {
   ComponentExample,
@@ -113,6 +117,46 @@ export function FeedbackCatalog() {
             <ErrorState
               description="Retry or contact an administrator if the issue continues."
               title="Unable to load records"
+            />
+          </div>
+        </ComponentExample>
+
+        <ComponentExample title="Actionable API errors">
+          <div className="space-y-3">
+            <div className="grid gap-2">
+              <Label htmlFor="catalog-email">Email</Label>
+              <Input id="catalog-email" type="email" />
+            </div>
+            <FormErrorFeedback
+              error={
+                new ApiClientError(
+                  "Review the submitted values.",
+                  "validation_error",
+                  422,
+                  {
+                    issues: [
+                      {
+                        field: "catalog-email",
+                        code: "invalid",
+                        message: "Enter a valid email address.",
+                      },
+                    ],
+                  },
+                )
+              }
+              fieldId={(field) => field}
+            />
+            <FormErrorFeedback
+              error={
+                new ApiClientError(
+                  "The service is temporarily unavailable.",
+                  "request_failed",
+                  503,
+                  { retryable: true },
+                  "req-catalog-123",
+                )
+              }
+              onRetry={() => toast({ title: "Retry requested", tone: "info" })}
             />
           </div>
         </ComponentExample>

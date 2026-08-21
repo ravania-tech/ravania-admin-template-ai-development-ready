@@ -91,6 +91,37 @@ apply.
 - Use controlled search and server pagination for administration collections;
   the default page size is 20.
 - Keep empty, loading, and error states explicit with `EmptyState`, `LoadingState`, and `ErrorState`.
+- Preserve `ApiClientError` objects through hooks and mutation state. Render them
+  with `FormErrorFeedback` so validation issues can focus their fields and
+  retryable failures retain request references.
+- Use `ExactDecimalInput` and the BigInt-backed helpers in
+  `src/lib/exact-decimal.ts` whenever decimal strings must survive round trips
+  without floating-point loss. Use `defaultValue` for uncontrolled forms or
+  `value` when parent resets and async record changes must synchronize; consume
+  `onValueChange` for canonical values. Invalid edits emit an empty canonical
+  value and are never submitted through the hidden form field.
+- Treat `YYYY-MM-DD` business dates separately from timestamps. Use
+  `BusinessDateInput`, `DateTimeInput`, `DisplayDateTime`, and
+  `src/lib/date-time.ts` with the configured display timezone. `DateTimeInput`
+  also supports `defaultValue` or a synchronized parent-controlled `value`.
+- Server lists use a single allowlisted sort, page sizes 10/20/50/100, and URL
+  keys `search`, `page`, `page_size`, and `sort`. Feature filters use stable
+  snake_case keys and reset the page when applied.
+- `FilterToolbar` keeps advanced values as drafts until Apply. Show removable
+  active-filter chips, use its desktop collapsible panel and mobile sheet, and
+  keep Reset semantics explicit.
+- Remote `SearchSelect` loaders must honor `AbortSignal`. Pass `selectedOption`
+  when the current value is not guaranteed to be in the loaded result page.
+
+## Display And Deployment Context
+
+- `DISPLAY_LOCALE` defaults to `en-GB`; `DISPLAY_TIMEZONE` defaults to `UTC`.
+- `DEPLOYMENT_MODE` accepts `development`, `demo`, `preview`, `staging`, or
+  `production`. If omitted, demo mode wins, followed by production
+  `NODE_ENV`, then development.
+- Root layout resolves these server-only values and passes a serializable
+  display config to `AppProviders`. Only demo, preview, and staging show the
+  non-production banner.
 
 ## Modals
 

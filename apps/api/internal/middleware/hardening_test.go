@@ -1,10 +1,12 @@
 package middleware
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -76,5 +78,26 @@ func TestRateLimiterBlocksAfterLimit(t *testing.T) {
 	handler.ServeHTTP(second, httptest.NewRequest(http.MethodPost, "/", nil))
 	if first.Code != http.StatusNoContent || second.Code != http.StatusTooManyRequests {
 		t.Fatalf("expected 204 then 429, got %d then %d", first.Code, second.Code)
+	}
+	retryAfter := second.Header().Get("Retry-After")
+	if retryAfter == "" {
+		t.Fatal("expected Retry-After header")
+	}
+	var payload struct {
+		Error struct {
+			Details struct {
+				Retryable         bool `json:"retryable"`
+				RetryAfterSeconds int  `json:"retry_after_seconds"`
+			} `json:"details"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(second.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if !payload.Error.Details.Retryable || payload.Error.Details.RetryAfterSeconds < 1 {
+		t.Fatalf("expected retry guidance, got %#v", payload.Error.Details)
+	}
+	if retryAfter != strconv.Itoa(payload.Error.Details.RetryAfterSeconds) {
+		t.Fatalf("Retry-After %q does not match body value %d", retryAfter, payload.Error.Details.RetryAfterSeconds)
 	}
 }

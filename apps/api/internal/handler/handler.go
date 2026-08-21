@@ -237,10 +237,7 @@ func (h *Handler) RevokeSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request) {
-	params, issues := listParams(
-		r,
-		sortSet("created_at", "email", "name", "status", "last_login_at"),
-	)
+	params, issues := userListParams(r)
 	if len(issues) > 0 {
 		validationError(w, r, issues)
 		return
@@ -665,7 +662,7 @@ func writeRepositoryError(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	if errors.Is(err, repository.ErrConflict) {
-		httpx.WriteError(w, r, http.StatusConflict, "conflict", err.Error(), nil)
+		httpx.WriteError(w, r, http.StatusConflict, "conflict", "The operation conflicts with the current resource state.", nil)
 		return
 	}
 	httpx.WriteError(w, r, http.StatusInternalServerError, "internal_error", "Internal server error.", nil)

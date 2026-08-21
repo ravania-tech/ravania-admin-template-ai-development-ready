@@ -45,3 +45,42 @@ func TestSpecCoversGenericAdminRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestSpecDocumentsActionableErrorsAndUserFilters(t *testing.T) {
+	t.Parallel()
+	document, err := openapi3.NewLoader().LoadFromData(Spec)
+	if err != nil {
+		t.Fatalf("load OpenAPI: %v", err)
+	}
+
+	users := document.Paths.Find("/users").Get
+	if users == nil {
+		t.Fatal("GET /users is not documented")
+	}
+	parameters := map[string]bool{}
+	for _, parameter := range users.Parameters {
+		if parameter.Value != nil {
+			parameters[parameter.Value.Name] = true
+		}
+	}
+	for _, name := range []string{"status", "role_id"} {
+		if !parameters[name] {
+			t.Errorf("GET /users is missing %s filter", name)
+		}
+	}
+
+	for _, name := range []string{"ValidationIssue", "ErrorDetails", "ErrorResponse", "ValidationErrorResponse"} {
+		if document.Components.Schemas[name] == nil {
+			t.Errorf("OpenAPI is missing %s schema", name)
+		}
+	}
+	details := document.Components.Schemas["ErrorDetails"].Value
+	for _, property := range []string{"issues", "retryable", "retry_after_seconds"} {
+		if details == nil || details.Properties[property] == nil {
+			t.Errorf("ErrorDetails is missing %s", property)
+		}
+	}
+	if document.Components.Responses["RateLimited"] == nil {
+		t.Error("OpenAPI is missing the RateLimited response")
+	}
+}

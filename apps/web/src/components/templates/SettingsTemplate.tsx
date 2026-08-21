@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/molecules/Dialog";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 import { ResourceState } from "@/components/molecules/ResourceState";
 import {
   Select,
@@ -28,44 +29,25 @@ import {
 import { useToast } from "@/components/molecules/Toast";
 import { ResourceListTemplate } from "@/components/templates/ResourceListTemplate";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { useServerResourceList } from "@/hooks/useServerResourceList";
 import { listSettings, upsertSetting } from "@/services/resources-service";
 import type { AppSetting } from "@/types/api";
 
 export function SettingsTemplate() {
   const { toast } = useToast();
   const { can } = useAuthSession();
-  const [settings, setSettings] = useState<AppSetting[]>([]);
+  const list = useServerResourceList(listSettings, {
+    initialSort: "key",
+    allowedSorts: ["created_at", "key"],
+  });
   const [editing, setEditing] = useState<AppSetting | null | undefined>();
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    setSettings((await listSettings({ pageSize: 100, sort: "key" })).items);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    listSettings({ pageSize: 100, sort: "key" })
-      .then((result) => {
-        if (active) setSettings(result.items);
-      })
-      .catch((value) => {
-        if (active) {
-          setError(value instanceof Error ? value.message : "Unable to load.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const [formError, setFormError] = useState<unknown>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
+    setFormError(null);
     const data = new FormData(event.currentTarget);
     const valueType = String(
       data.get("value_type"),
@@ -79,11 +61,11 @@ export function SettingsTemplate() {
         value_type: valueType,
         is_secret: data.get("is_secret") === "on",
       });
-      await load();
+      list.refresh();
       setEditing(undefined);
       toast({ title: "Setting saved", tone: "success" });
     } catch (value) {
-      setError(value instanceof Error ? value.message : "Unable to save.");
+      setFormError(value);
     } finally {
       setSaving(false);
     }
@@ -96,7 +78,10 @@ export function SettingsTemplate() {
       cell: ({ row }) => (
         <button
           className="font-mono text-sm font-medium text-primary hover:underline"
-          onClick={() => setEditing(row.original)}
+          onClick={() => {
+            setFormError(null);
+            setEditing(row.original);
+          }}
           type="button"
         >
           {row.original.key}
@@ -105,6 +90,7 @@ export function SettingsTemplate() {
     },
     {
       accessorKey: "value",
+      enableSorting: false,
       header: "Value",
       cell: ({ row }) =>
         row.original.is_secret ? (
@@ -117,6 +103,7 @@ export function SettingsTemplate() {
     },
     {
       accessorKey: "value_type",
+      enableSorting: false,
       header: "Type",
       cell: ({ row }) => (
         <Badge tone="neutral">{row.original.value_type}</Badge>
@@ -124,6 +111,7 @@ export function SettingsTemplate() {
     },
     {
       id: "visibility",
+      enableSorting: false,
       header: "Visibility",
       cell: ({ row }) => (
         <Badge tone={row.original.is_public ? "info" : "neutral"}>
@@ -131,29 +119,56 @@ export function SettingsTemplate() {
         </Badge>
       ),
     },
-    { accessorKey: "version", header: "Version" },
+    { accessorKey: "version", enableSorting: false, header: "Version" },
   ];
 
   return (
     <div className="space-y-4">
-      <ResourceState error={error} loading={loading} />
+      <ResourceState
+        error={list.error}
+        loading={list.loading}
+        onRetry={list.refresh}
+      />
       <ResourceListTemplate
         action={
           can("settings.update") ? (
-            <Button onClick={() => setEditing(null)}>
+            <Button
+              onClick={() => {
+                setFormError(null);
+                setEditing(null);
+              }}
+            >
               <Plus aria-hidden className="h-4 w-4" />
               Add setting
             </Button>
           ) : null
         }
         columns={columns}
-        data={settings}
+        controlledSearch={{
+          value: list.search,
+          onChange: list.setSearch,
+          placeholder: "Search settings",
+        }}
+        data={list.data.items}
         description="Manage typed application configuration without embedding project-specific rules."
-        searchKeys={["key", "description", "value_type"]}
+        serverPagination={{
+          page: list.page,
+          pageSize: list.pageSize,
+          total: list.data.total,
+          onPageChange: list.setPage,
+          onPageSizeChange: list.setPageSize,
+        }}
+        serverSorting={{
+          sorting: list.sorting,
+          onSortingChange: list.setSorting,
+        }}
         title="Settings"
       />
       <Dialog
-        onOpenChange={(open) => !open && setEditing(undefined)}
+        onOpenChange={(open) => {
+          if (!open) setEditing(undefined);
+          setFormError(null);
+        }}
         open={editing !== undefined}
       >
         <DialogContent>
@@ -166,6 +181,17 @@ export function SettingsTemplate() {
             </DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={submit}>
+            <FormErrorFeedback
+              error={formError}
+              fieldId={(field) =>
+                ({
+                  description: "setting-description",
+                  key: "setting-key",
+                  value: "setting-value",
+                  value_type: "setting-type",
+                })[field] ?? field
+              }
+            />
             <Field id="setting-key" label="Key">
               <Input
                 defaultValue={editing?.key}

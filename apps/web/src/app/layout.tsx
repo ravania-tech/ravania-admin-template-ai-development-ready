@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { resolveDisplayConfig } from "@/config/env";
 
 import "./globals.css";
 
@@ -28,14 +29,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const displayConfig = resolveDisplayConfig(process.env);
+  const language = displayConfig.locale.split(/[-_]/)[0] || "en";
   return (
     <html
-      lang="en"
+      lang={language}
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders displayConfig={displayConfig}>{children}</AppProviders>
       </body>
     </html>
   );

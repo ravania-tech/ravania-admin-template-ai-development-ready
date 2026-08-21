@@ -1,19 +1,17 @@
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/molecules/Alert";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 
 type ResourceStateProps = {
-  error?: string;
+  error?: unknown;
   loading?: boolean;
   title?: string;
+  onRetry?: () => void;
 };
 
 export function ResourceState({
   error,
   loading,
   title = "Unable to load data",
+  onRetry,
 }: ResourceStateProps) {
   if (loading) {
     return (
@@ -26,12 +24,7 @@ export function ResourceState({
     );
   }
   if (error) {
-    return (
-      <Alert tone="danger">
-        <AlertTitle>{title}</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
-    );
+    return <FormErrorFeedback error={error} onRetry={onRetry} title={title} />;
   }
   return null;
 }

@@ -22,6 +22,18 @@ import { useState, type ReactNode } from "react";
 import { Button, IconButton } from "@/components/atoms/Button";
 import { Card } from "@/components/atoms/Card";
 import { EmptyState } from "@/components/molecules/EmptyState";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/molecules/Select";
+import {
+  DEFAULT_TABLE_PAGE_SIZE,
+  STANDARD_PAGE_SIZE_OPTIONS,
+  tablePageRange,
+} from "@/lib/table-query";
 import { cn } from "@/lib/utils";
 
 type DataTableProps<TData> = {
@@ -30,6 +42,7 @@ type DataTableProps<TData> = {
   emptyTitle?: string;
   emptyDescription?: string;
   pageSize?: number;
+  pageSizeOptions?: readonly number[];
   className?: string;
   tableClassName?: string;
   mobileCard?: (item: TData) => ReactNode;
@@ -38,6 +51,11 @@ type DataTableProps<TData> = {
     pageSize: number;
     total: number;
     onPageChange: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
+  };
+  serverSorting?: {
+    sorting: SortingState;
+    onSortingChange: (sorting: SortingState) => void;
   };
 };
 
@@ -46,37 +64,54 @@ export function DataTable<TData>({
   data,
   emptyTitle = "No records",
   emptyDescription = "Records will appear here when they are available.",
-  pageSize = 8,
+  pageSize = DEFAULT_TABLE_PAGE_SIZE,
+  pageSizeOptions = STANDARD_PAGE_SIZE_OPTIONS,
   className,
   tableClassName,
   mobileCard,
   serverPagination,
+  serverSorting,
 }: DataTableProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [localSorting, setLocalSorting] = useState<SortingState>([]);
+  const [localPagination, setLocalPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize,
+  });
+  const sorting = serverSorting?.sorting ?? localSorting;
   const pagination: PaginationState = serverPagination
     ? {
         pageIndex: Math.max(0, serverPagination.page - 1),
         pageSize: serverPagination.pageSize,
       }
-    : { pageIndex: 0, pageSize };
+    : localPagination;
   // TanStack Table intentionally exposes table methods from this hook.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     columns,
     data,
-    state: { sorting, ...(serverPagination ? { pagination } : {}) },
-    initialState: {
-      pagination: { pageIndex: 0, pageSize },
+    state: { sorting, pagination },
+    onSortingChange: (updater) => {
+      const next = typeof updater === "function" ? updater(sorting) : updater;
+      if (serverSorting) serverSorting.onSortingChange(next.slice(0, 1));
+      else setLocalSorting(next.slice(0, 1));
     },
-    onSortingChange: setSorting,
-    onPaginationChange: serverPagination
-      ? (updater) => {
-          const next =
-            typeof updater === "function" ? updater(pagination) : updater;
-          serverPagination.onPageChange(next.pageIndex + 1);
-        }
-      : undefined,
+    onPaginationChange: (updater) => {
+      const next =
+        typeof updater === "function" ? updater(pagination) : updater;
+      if (!serverPagination) {
+        setLocalPagination(next);
+        return;
+      }
+      if (next.pageSize !== pagination.pageSize) {
+        serverPagination.onPageSizeChange?.(next.pageSize);
+        serverPagination.onPageChange(1);
+        return;
+      }
+      serverPagination.onPageChange(next.pageIndex + 1);
+    },
     manualPagination: Boolean(serverPagination),
+    manualSorting: Boolean(serverSorting),
+    enableMultiSort: false,
     pageCount: serverPagination
       ? Math.max(
           1,
@@ -87,6 +122,18 @@ export function DataTable<TData>({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+
+  const total =
+    serverPagination?.total ?? table.getFilteredRowModel().rows.length;
+  const currentPage = table.getState().pagination.pageIndex;
+  const currentPageSize = table.getState().pagination.pageSize;
+  const visibleRows = table.getRowModel().rows.length;
+  const { first: firstRow, last: lastRow } = tablePageRange(
+    currentPage,
+    currentPageSize,
+    visibleRows,
+    total,
+  );
 
   return (
     <Card className={cn("overflow-hidden", className)}>
@@ -125,6 +172,15 @@ export function DataTable<TData>({
 
                   return (
                     <th
+                      aria-sort={
+                        sortState === "asc"
+                          ? "ascending"
+                          : sortState === "desc"
+                            ? "descending"
+                            : sortable
+                              ? "none"
+                              : undefined
+                      }
                       className="border-b border-border px-4 py-3 text-left text-xs font-semibold tracking-wide uppercase"
                       key={header.id}
                       scope="col"
@@ -184,35 +240,54 @@ export function DataTable<TData>({
         </table>
       </div>
       <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
-          {serverPagination?.total ?? table.getFilteredRowModel().rows.length}{" "}
-          record
-          {(serverPagination?.total ??
-            table.getFilteredRowModel().rows.length) === 1
-            ? ""
-            : "s"}
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          Showing {firstRow}-{lastRow} of {total} record{total === 1 ? "" : "s"}
         </p>
-        <div className="flex items-center gap-2">
-          <IconButton
-            disabled={!table.getCanPreviousPage()}
-            icon={<ChevronLeft aria-hidden className="h-4 w-4" />}
-            label="Previous page"
-            onClick={() => table.previousPage()}
-            size="sm"
-            variant="secondary"
-          />
-          <Button size="sm" variant="ghost">
-            {table.getState().pagination.pageIndex + 1} /{" "}
-            {table.getPageCount() || 1}
-          </Button>
-          <IconButton
-            disabled={!table.getCanNextPage()}
-            icon={<ChevronRight aria-hidden className="h-4 w-4" />}
-            label="Next page"
-            onClick={() => table.nextPage()}
-            size="sm"
-            variant="secondary"
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          {!serverPagination || serverPagination.onPageSizeChange ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>Rows per page</span>
+              <Select
+                onValueChange={(value) => table.setPageSize(Number(value))}
+                value={String(currentPageSize)}
+              >
+                <SelectTrigger aria-label="Rows per page" className="h-8 w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[...new Set([...pageSizeOptions, currentPageSize])]
+                    .sort((a, b) => a - b)
+                    .map((value) => (
+                      <SelectItem key={value} value={String(value)}>
+                        {value}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          <div className="flex items-center gap-2">
+            <IconButton
+              disabled={!table.getCanPreviousPage()}
+              icon={<ChevronLeft aria-hidden className="h-4 w-4" />}
+              label="Previous page"
+              onClick={() => table.previousPage()}
+              size="sm"
+              variant="secondary"
+            />
+            <Button size="sm" variant="ghost">
+              {table.getState().pagination.pageIndex + 1} /{" "}
+              {table.getPageCount() || 1}
+            </Button>
+            <IconButton
+              disabled={!table.getCanNextPage()}
+              icon={<ChevronRight aria-hidden className="h-4 w-4" />}
+              label="Next page"
+              onClick={() => table.nextPage()}
+              size="sm"
+              variant="secondary"
+            />
+          </div>
         </div>
       </div>
     </Card>

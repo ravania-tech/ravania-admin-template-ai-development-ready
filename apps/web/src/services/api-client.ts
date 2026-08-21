@@ -1,4 +1,4 @@
-import type { ApiSuccess } from "@/types/api";
+import type { ApiErrorDetails, ApiSuccess } from "@/types/api";
 import { MUTATION_HEADER, MUTATION_HEADER_VALUE } from "@/lib/auth-constants";
 
 const API_BASE_URL = "/api/app";
@@ -8,7 +8,7 @@ export class ApiClientError extends Error {
     message: string,
     readonly code: string,
     readonly status: number,
-    readonly details?: unknown,
+    readonly details?: ApiErrorDetails,
     readonly requestId?: string,
   ) {
     super(message);
@@ -39,7 +39,7 @@ export async function apiClient<T>(
       payload?.error?.message ?? `Request failed with ${response.status}`,
       payload?.error?.code ?? "request_failed",
       response.status,
-      payload?.error?.details,
+      payload?.error?.details as ApiErrorDetails | undefined,
       payload?.meta?.request_id,
     );
   }

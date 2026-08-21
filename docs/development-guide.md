@@ -60,6 +60,21 @@ The performance dashboard fixture is a separate preview controlled by
 scenario selector to verify missing-target and partial-source states before
 connecting a project data adapter.
 
+## Display And Deployment Mode
+
+The web server provides display settings to the client tree. Defaults are
+`DISPLAY_LOCALE=en-GB`, `DISPLAY_TIMEZONE=UTC`, and development deployment mode.
+Use an IANA timezone such as `Asia/Jakarta` when a project needs localized
+timestamp display.
+
+`DEPLOYMENT_MODE` supports `development`, `demo`, `preview`, `staging`, and
+`production`. When it is omitted, demo mode wins when `DEMO_MODE=true`, then
+production follows `NODE_ENV=production`, otherwise the app uses development.
+Demo, preview, and staging render a deployment banner.
+
+Do not expose the internal API URL or deployment-only values through new
+`NEXT_PUBLIC_*` variables. The BFF reads `API_INTERNAL_BASE_URL` on the server.
+
 ## First Admin
 
 Run this only after database migrations:

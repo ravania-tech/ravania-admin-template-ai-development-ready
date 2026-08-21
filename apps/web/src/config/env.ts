@@ -13,6 +13,11 @@ const serverEnvSchema = z
       .positive()
       .default(1 << 20),
     DEMO_MODE: z.enum(["true", "false"]).default("false"),
+    DISPLAY_LOCALE: z.string().trim().min(2).default("en-GB"),
+    DISPLAY_TIMEZONE: z.string().trim().min(1).default("UTC"),
+    DEPLOYMENT_MODE: z
+      .enum(["development", "demo", "preview", "staging", "production"])
+      .optional(),
     NODE_ENV: z.enum(["development", "test", "production"]).optional(),
   })
   .superRefine((value, context) => {
@@ -41,4 +46,41 @@ export function parseServerEnv(
   input: Record<string, string | undefined>,
 ): ServerEnv {
   return serverEnvSchema.parse(input);
+}
+
+export type DeploymentMode =
+  "development" | "demo" | "preview" | "staging" | "production";
+export type DisplayConfig = {
+  locale: string;
+  timeZone: string;
+  deploymentMode: DeploymentMode;
+};
+
+export function resolveDisplayConfig(
+  input: Record<string, string | undefined>,
+): DisplayConfig {
+  const env = parseServerEnv(input);
+  let locale = env.DISPLAY_LOCALE;
+  try {
+    new Intl.DateTimeFormat(locale);
+  } catch {
+    locale = "en-GB";
+  }
+  let timeZone = env.DISPLAY_TIMEZONE;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone });
+  } catch {
+    timeZone = "UTC";
+  }
+  return {
+    locale,
+    timeZone,
+    deploymentMode:
+      env.DEPLOYMENT_MODE ??
+      (env.DEMO_MODE === "true"
+        ? "demo"
+        : env.NODE_ENV === "production"
+          ? "production"
+          : "development"),
+  };
 }

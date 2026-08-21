@@ -8,6 +8,7 @@ Next.js admin frontend for the general admin workspace.
 npm run dev --workspace apps/web
 npm run lint --workspace apps/web
 npm run typecheck --workspace apps/web
+npm run test:unit --workspace apps/web
 npm run build --workspace apps/web
 npm run test:e2e --workspace apps/web
 ```
@@ -33,8 +34,15 @@ Copy `.env.example` to `.env` and keep real values out of Git.
 
 ```bash
 NEXT_PUBLIC_APP_NAME=Admin Workspace
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1
+API_INTERNAL_BASE_URL=http://localhost:8080/api/v1
+DISPLAY_LOCALE=en-GB
+DISPLAY_TIMEZONE=UTC
+DEPLOYMENT_MODE=development
 ```
+
+Browser requests use the same-origin `/api/app/*` BFF. Keep
+`API_INTERNAL_BASE_URL`, session configuration, and display/deployment settings
+server-only; do not expose the internal API through a `NEXT_PUBLIC_*` variable.
 
 ## Conventions
 

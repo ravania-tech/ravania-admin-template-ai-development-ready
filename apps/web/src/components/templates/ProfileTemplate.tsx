@@ -14,10 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/molecules/Dialog";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 import { FormField } from "@/components/molecules/FormField";
 import { PageHeader } from "@/components/molecules/PageHeader";
 import { PasswordInput } from "@/components/molecules/PasswordInput";
 import { ResourceState } from "@/components/molecules/ResourceState";
+import { DisplayDateTime } from "@/components/molecules/DisplayDateTime";
 import { useToast } from "@/components/molecules/Toast";
 import { ProfileSummary } from "@/components/organisms/ProfileSummary";
 import { SettingsSection } from "@/components/organisms/SettingsSection";
@@ -27,6 +29,7 @@ import {
   listSessions,
   revokeSession,
 } from "@/services/resources-service";
+import { ApiClientError } from "@/services/api-client";
 import type { Session } from "@/types/api";
 
 export function ProfileTemplate() {
@@ -36,7 +39,8 @@ export function ProfileTemplate() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [formError, setFormError] = useState<unknown>(null);
   const initials = (user?.name ?? "Admin User")
     .split(/\s+/)
     .slice(0, 2)
@@ -56,9 +60,7 @@ export function ProfileTemplate() {
       })
       .catch((value) => {
         if (active) {
-          setError(
-            value instanceof Error ? value.message : "Unable to load sessions.",
-          );
+          setLoadError(value);
         }
       })
       .finally(() => {
@@ -72,11 +74,26 @@ export function ProfileTemplate() {
   async function submitPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
-    setError("");
+    setFormError(null);
     const data = new FormData(event.currentTarget);
     const next = String(data.get("new_password"));
     if (next !== String(data.get("confirm_password"))) {
-      setError("Password confirmation does not match.");
+      setFormError(
+        new ApiClientError(
+          "Password confirmation does not match.",
+          "validation_error",
+          422,
+          {
+            issues: [
+              {
+                field: "confirm_password",
+                code: "mismatch",
+                message: "Password confirmation does not match.",
+              },
+            ],
+          },
+        ),
+      );
       setSaving(false);
       return;
     }
@@ -88,7 +105,7 @@ export function ProfileTemplate() {
         tone: "success",
       });
     } catch (value) {
-      setError(value instanceof Error ? value.message : "Unable to update.");
+      setFormError(value);
     } finally {
       setSaving(false);
     }
@@ -100,7 +117,7 @@ export function ProfileTemplate() {
       await load();
       toast({ title: "Session revoked", tone: "success" });
     } catch (value) {
-      setError(value instanceof Error ? value.message : "Unable to revoke.");
+      setLoadError(value);
     }
   }
 
@@ -108,7 +125,13 @@ export function ProfileTemplate() {
     <div className="space-y-6">
       <PageHeader
         action={
-          <Button onClick={() => setPasswordOpen(true)} variant="secondary">
+          <Button
+            onClick={() => {
+              setFormError(null);
+              setPasswordOpen(true);
+            }}
+            variant="secondary"
+          >
             <KeyRound aria-hidden className="h-4 w-4" />
             Change password
           </Button>
@@ -116,7 +139,7 @@ export function ProfileTemplate() {
         description="Review your identity and manage active sessions."
         title="Profile"
       />
-      <ResourceState error={error} loading={loading} />
+      <ResourceState error={loadError} loading={loading} />
       <ProfileSummary
         email={user?.email ?? "admin@example.com"}
         initials={initials || "AU"}
@@ -142,7 +165,7 @@ export function ProfileTemplate() {
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {session.ip_address || "Unknown IP"} · expires{" "}
-                  {formatDate(session.expires_at)}
+                  <DisplayDateTime value={session.expires_at} />
                 </p>
               </div>
               <Button
@@ -157,7 +180,13 @@ export function ProfileTemplate() {
           ))}
         </div>
       </SettingsSection>
-      <Dialog onOpenChange={setPasswordOpen} open={passwordOpen}>
+      <Dialog
+        onOpenChange={(open) => {
+          setPasswordOpen(open);
+          setFormError(null);
+        }}
+        open={passwordOpen}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Change password</DialogTitle>
@@ -166,6 +195,16 @@ export function ProfileTemplate() {
             </DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={submitPassword}>
+            <FormErrorFeedback
+              error={formError}
+              fieldId={(field) =>
+                ({
+                  confirm_password: "confirm-password",
+                  current_password: "current-password",
+                  new_password: "new-password",
+                })[field] ?? field
+              }
+            />
             <FormField htmlFor="current-password" label="Current password">
               <PasswordInput
                 id="current-password"
@@ -200,11 +239,4 @@ export function ProfileTemplate() {
       </Dialog>
     </div>
   );
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }

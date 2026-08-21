@@ -7,6 +7,7 @@ import { Badge } from "@/components/atoms/Badge";
 import { Card } from "@/components/atoms/Card";
 import { Breadcrumbs } from "@/components/molecules/Breadcrumbs";
 import { PageHeader } from "@/components/molecules/PageHeader";
+import { FormErrorFeedback } from "@/components/molecules/FormErrorFeedback";
 import { cn } from "@/lib/utils";
 
 export type AuthoringSectionState = "default" | "complete" | "error";
@@ -29,6 +30,9 @@ type ResourceAuthoringTemplateProps = {
   children: ReactNode;
   actions: ReactNode;
   embedded?: boolean;
+  error?: unknown;
+  fieldId?: (field: string) => string;
+  onRetry?: () => void;
 };
 
 export function ResourceAuthoringTemplate({
@@ -43,6 +47,9 @@ export function ResourceAuthoringTemplate({
   children,
   actions,
   embedded = false,
+  error,
+  fieldId,
+  onRetry,
 }: ResourceAuthoringTemplateProps) {
   const [activeSection, setActiveSection] = useState(sections[0]?.id ?? "");
   const sectionKey = sections.map((section) => section.id).join("|");
@@ -88,6 +95,7 @@ export function ResourceAuthoringTemplate({
         title={title}
       />
       {recovery}
+      <FormErrorFeedback error={error} fieldId={fieldId} onRetry={onRetry} />
       <div className="grid items-start gap-5 2xl:grid-cols-[13rem_minmax(0,1fr)]">
         <Card className="hidden p-3 2xl:sticky 2xl:top-20 2xl:block">
           <p className="px-2 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
