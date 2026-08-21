@@ -99,3 +99,18 @@
 - Added object-authorization seams without assuming a tenant or ownership model.
 - Made API documentation self-contained and added OpenAPI validation, route
   parity, database integration, race, vet, audit, and vulnerability CI gates.
+
+## 2026-08-11: Project-Scoped Codex Development Team
+
+- Added seven project-scoped Codex agents for exploration, web, API, database,
+  QA, security review, and final review, with the primary session as the only
+  orchestrator.
+- Standardized on `gpt-5.6-sol` for all custom agents while controlling usage
+  through selective spawning, role-specific reasoning effort, a three-worker
+  concurrency limit, and at most two fix-review cycles.
+- Allowed web and API implementation to run in parallel under separate folder
+  ownership, while keeping migrations single-owner and running QA after active
+  writers finish.
+- Kept explorer and reviewer roles read-only. Local implementation runs in the
+  workspace sandbox; external writes, non-local migrations, Git publishing,
+  deployment, and sandbox bypass remain outside the default workflow.

@@ -110,6 +110,45 @@ cd apps/api && go test ./...
 audit, PostgreSQL-backed IAM integration checks, the Go race detector, `go vet`,
 and `govulncheck`.
 
+## Ravania Codex Development Team
+
+This repository includes a project-scoped Codex team in `.codex/agents`. The
+primary Codex session acts as tech lead and delegates only the roles needed by a
+task. Multi-agent work is limited to three concurrent workers, and all custom
+agents use `gpt-5.6-sol` with role-appropriate reasoning effort.
+
+| Agent                       | Focus                                                      | Access                  |
+| --------------------------- | ---------------------------------------------------------- | ----------------------- |
+| `ravania_explorer`          | Trace code paths and ownership                             | Read-only               |
+| `ravania_web_engineer`      | Next.js, BFF, UI, and frontend tests                       | Workspace write         |
+| `ravania_api_engineer`      | Go API, services, repositories, middleware, and OpenAPI    | Workspace write         |
+| `ravania_database_engineer` | PostgreSQL schema and goose migrations                     | Workspace write         |
+| `ravania_qa_engineer`       | Acceptance criteria, regression coverage, and verification | Workspace write (tests) |
+| `ravania_security_reviewer` | Auth, RBAC, secrets, boundaries, and dependency risk       | Read-only               |
+| `ravania_final_reviewer`    | Correctness, regressions, test gaps, and handoff readiness | Read-only               |
+
+Start Codex from the repository root and mark the project trusted so its
+project-scoped configuration is loaded. Keep the active permission mode bounded
+to the workspace; do not use full-access or sandbox-bypass modes. A typical
+request is:
+
+```text
+Implement <feature> using the Ravania development team. Delegate only to the
+relevant roles, run targeted checks, perform a security review when the change
+touches a sensitive area, and finish with a final review.
+```
+
+The lead may run web and API engineers in parallel because they own separate
+folders. Database migrations have a single owner, QA starts after implementation
+writers finish, and review findings return to the relevant implementer. Small
+copy, documentation, or presentational changes should normally stay in the
+primary session without spawning workers.
+
+Agents may edit and test locally, install justified dependencies, and run
+migrations only against a proven local database. They must not read `.env`
+files, commit, push, merge, deploy, create pull requests, or mutate external
+resources without an explicit request.
+
 ## Add A Module
 
 Read `AGENTS.md` and `docs/module-guide.md` first. Add domain modules without changing the core structure unless the documentation is updated in the same change.

@@ -52,6 +52,32 @@ This repository is a general fullstack starter project for admin/internal system
 4. Add permissions and migrations if the module needs access control or persistence.
 5. Update docs and `docs/decision-log.md` for important decisions.
 
+## Ravania Codex Development Team
+
+The primary Codex session is the tech lead and the only orchestrator. Project-scoped
+custom agents live in `.codex/agents`. Workers must not spawn more agents.
+
+- Delegate selectively. The presence of seven roles does not mean every role runs for every task.
+- Handle copy-only, docs-only, and small presentational one-file changes directly unless delegation materially improves the result.
+- Use `ravania_explorer` only when the execution path or ownership is unclear.
+- Use `ravania_web_engineer` for `apps/web` and `ravania_api_engineer` for Go application code in `apps/api`.
+- Use `ravania_database_engineer` for migrations and schema decisions. It owns migration files while active; the API engineer must not edit them concurrently.
+- Web and API work may run in parallel because their folder ownership is separate. Do not run multiple writers against the same area.
+- Run `ravania_qa_engineer` after writers finish in the affected area, not while those files are still changing.
+- Run `ravania_security_reviewer` for auth, sessions, RBAC, object authorization, secrets, middleware boundaries, dependencies, database policy, or destructive behavior.
+- Run `ravania_final_reviewer` for every non-trivial change after implementation and verification evidence are ready.
+- Reviewers are read-only. Send findings back to the owning engineer instead of asking a reviewer to patch them.
+- Allow at most two implementer-review fix cycles unless the user explicitly requests more.
+- Implementers own directly related documentation updates; do not create a separate docs agent.
+
+### Agent Safety Boundaries
+
+- Never read `.env` files; inspect committed `.env.example` files instead.
+- Local edits, dependency installation, and local checks are allowed inside the workspace.
+- Run migrations only after proving that the target is localhost, `127.0.0.1`, or a verified local container service.
+- Never commit, push, merge, deploy, create a PR, or mutate an external resource unless the user explicitly requests it.
+- Do not use `danger-full-access` or bypass the sandbox for this workflow.
+
 ## Token Efficiency For AI Agents
 
 - Read only files relevant to the current task.
@@ -63,4 +89,5 @@ This repository is a general fullstack starter project for admin/internal system
 - Do not repeat content already covered here unless needed.
 - Split large tasks by area: web, api, database, docs.
 - Check the nearest `AGENTS.md` before editing nested app code.
+- Spawn only the roles required by the task and close completed worker threads promptly.
 - Avoid running broad test suites when a narrower command proves the change. Escalate from targeted checks to full suites only when shared behavior, routing, auth, data flow, or high-risk UI surfaces are affected.
